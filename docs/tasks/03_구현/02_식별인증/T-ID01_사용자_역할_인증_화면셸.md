@@ -6,7 +6,7 @@
 | 주차 | W2 (3일차) |
 | 브랜치 | `feat/T-ID01-identity-auth` |
 | 선행 | T-AU01 |
-| 요구사항 | REQ-ID-001, REQ-ID-002, REQ-ID-003, NFR-SEC-001 |
+| 요구사항 | REQ-ID-001, REQ-ID-002, REQ-ID-003, NFR-SEC-001, REQ-ID-004, REQ-ID-005, REQ-AU-006, NFR-SEC-002 |
 | 관련 시나리오 | 전체 (모든 행동의 귀속성) |
 
 ## 1. 목표

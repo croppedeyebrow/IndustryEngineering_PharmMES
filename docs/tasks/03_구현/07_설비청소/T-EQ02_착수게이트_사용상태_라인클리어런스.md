@@ -6,7 +6,7 @@
 | 주차 | W5 (1~2일차) |
 | 브랜치 | `feat/T-EQ02-equipment-gate` |
 | 선행 | T-EQ01, T-BT02 |
-| 요구사항 | REQ-EQ-002, REQ-EQ-003, REQ-BT-004 |
+| 요구사항 | REQ-EQ-002, REQ-EQ-003, REQ-BT-004, REQ-EQ-004 |
 | 관련 시나리오 | **⑤ 청소 유효기간이 지난 설비** |
 
 ## 1. 목표

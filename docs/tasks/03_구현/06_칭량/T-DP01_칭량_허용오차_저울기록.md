@@ -6,7 +6,7 @@
 | 주차 | W4 (3~5일차) |
 | 브랜치 | `feat/T-DP01-dispensing` |
 | 선행 | T-BT02, T-MT01, T-EQ01 |
-| 요구사항 | REQ-DP-001, REQ-DP-002, REQ-DP-003, REQ-DP-004 |
+| 요구사항 | REQ-DP-001, REQ-DP-002, REQ-DP-003, REQ-DP-004, REQ-DP-005 |
 | 관련 시나리오 | **① 재시험일이 지난 부형제** |
 
 ## 1. 목표

@@ -6,7 +6,7 @@
 | 주차 | W3 (2~3일차) |
 | 브랜치 | `feat/T-BT02-step-sequence` |
 | 선행 | T-BT01 |
-| 요구사항 | REQ-BT-003, REQ-BT-004, REQ-BT-007 |
+| 요구사항 | REQ-BT-003, REQ-BT-004, REQ-BT-007, REQ-BT-009, REQ-BT-010, REQ-BT-012 |
 | 관련 시나리오 | ④ 단계 건너뛰기 (+ ②③⑤의 게이트 틀) |
 
 ## 1. 목표

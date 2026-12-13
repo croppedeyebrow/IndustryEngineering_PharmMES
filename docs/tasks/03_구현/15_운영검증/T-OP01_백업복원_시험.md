@@ -6,7 +6,7 @@
 | 주차 | W10 (1일차) |
 | 브랜치 | `test/T-OP01-backup-restore` |
 | 선행 | T-AU02, T-RV02 |
-| 요구사항 | NFR-REL-001, REQ-AU-003 |
+| 요구사항 | NFR-REL-001, REQ-AU-003, NFR-REL-002 |
 | 관련 시나리오 | 보조 "백업 복원" |
 
 ## 1. 목표

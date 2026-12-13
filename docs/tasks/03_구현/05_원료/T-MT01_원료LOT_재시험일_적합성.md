@@ -6,7 +6,7 @@
 | 주차 | W4 (1일차) |
 | 브랜치 | `feat/T-MT01-material-lot` |
 | 선행 | T-AU01, T-ID01 |
-| 요구사항 | REQ-MT-001, REQ-MT-002 |
+| 요구사항 | REQ-MT-001, REQ-MT-002, REQ-MT-003, REQ-MT-004 |
 | 관련 시나리오 | ① 재시험일이 지난 부형제 |
 
 ## 1. 목표
