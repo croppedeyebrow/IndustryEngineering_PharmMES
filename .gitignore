@@ -1,0 +1,19 @@
+# Go
+/bin/
+*.exe
+*.test
+coverage.out
+# Node
+node_modules/
+web/dist/
+# 환경·비밀
+.env
+*.local
+# 감사 체크포인트 외부 사본 (T-AU02) — 저장소에 넣지 않는다
+/checkpoints/
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+# 작업 문서 원본(편집용) — 저장소 기준본은 docs/tasks/
+/PharmMES_Docs/

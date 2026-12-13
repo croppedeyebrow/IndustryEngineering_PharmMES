@@ -1,0 +1,13 @@
+pwsh            OK   7.7.1
+git             OK   git version 2.43.0.windows.1
+gh              OK   gh version 2.106.1 (2026-12-04)
+go              OK   go version go1.27.4 windows/amd64
+node            OK   v22.23.4
+npm             OK   10.9.9
+docker          OK   28.3.2
+make            FAIL 'make' 용어는 cmdlet, 함수, 스크립트 파일 또는 실행 프로그램의 이름으로 인식되지 않습니다.
+이름의 철자를 확인하거나 경로가 포함되어 있으면 경로가 올바른지 확인하고 다시 시도합니다.
+golangci-lint   OK   golangci-lint has version 2.15.0 built with go1.27.4 from (unknown, modified: ?, mod sum: "h1:w94zf8HAYI7hm3164kwKsvZRuqXvY+YxeFoTbu1OLg8=") on (unknown)
+migrate         OK   dev
+git autocrlf     = false
+git defaultBranch= master
