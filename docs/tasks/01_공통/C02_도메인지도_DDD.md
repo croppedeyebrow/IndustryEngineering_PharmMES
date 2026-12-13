@@ -90,6 +90,8 @@ flowchart LR
 
 ## 6. 유비쿼터스 언어 (코드·화면·문서 모두 같은 단어)
 
+> 요약본이다. 전체 용어(68개)·열거값·예시는 `docs/design/03-glossary.md`(D01)가 기준이며, 충돌하면 그 문서를 따른다.
+
 | 한국어 | 코드 이름 | 정의 |
 |---|---|---|
 | 마스터 레시피 | MasterRecipe | 제품 하나를 만드는 표준 절차·조건·규격. 버전 관리·승인 대상 |
@@ -103,8 +105,8 @@ flowchart LR
 | 재시험일 | RetestDate | 이 날 이후 재시험 없이 사용 불가 |
 | 칭량 | Dispense | 레시피 지시량만큼 원료를 저울로 계량 |
 | 허용 오차 | Tolerance | 지시량 대비 ±% 범위 |
-| 청소 유효기간 | CleanHoldTime | 청소 후 다음 사용까지 허용 시간 (DEHT) |
-| 사용 후 미청소 허용 | DirtyHoldTime | 사용 후 청소까지 허용 시간 (CHT) |
+| 청소 유효기간 | CleanHoldTime | 청소 완료 후 다음 사용 시작까지 허용 시간 (CEHT, Clean Equipment Hold Time) |
+| 사용 후 미청소 허용 | DirtyHoldTime | 사용 종료 후 청소 시작까지 허용 시간 (DEHT, Dirty Equipment Hold Time) |
 | 보관 시간 | HoldTime | 공정 사이 중간 제품 보관 허용 시간 |
 | 공정 중 시험 | IPC | In-Process Control. 무게·경도·두께·마손도 |
 | 일탈 | Deviation | 승인된 절차·규격에서 벗어난 사건 |
