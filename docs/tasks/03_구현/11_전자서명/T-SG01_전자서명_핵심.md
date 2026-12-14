@@ -13,7 +13,7 @@
 어떤 컨텍스트든 `SignatureService.Sign(...)` 한 번으로 **재인증 + 의미 + 서명 대상 기록의 해시**가 묶인 서명 ID를 얻는다. 서명 후 대상 기록이 바뀌면 검증에서 드러난다.
 
 ## 2. 도메인 규칙
-- INV-SG-1: 의미 ∈ {PERFORMED(수행), VERIFIED(확인), APPROVED(승인), REVIEWED(검토)}.
+- INV-SG-1: 의미 ∈ {PERFORMED(수행), VERIFIED(확인), APPROVED(승인)} — 3종(D03 확정). 출하 승인·거부 같은 화면 문구는 `display_meaning`, 검토 예외 "확인함"은 서명이 아니라 감사 기록.
 - INV-SG-2: 서명 시 비밀번호 재인증 필수(세션이 살아 있어도). 실패 시 서명 없음 + 실패 카운트.
 - INV-SG-3: 서명은 `target_type + target_id + target_hash`에 묶인다. `target_hash`는 서명 시점 대상의 canonical_json SHA-256 (AU의 함수 재사용).
 - INV-SG-4: 서명은 수정·삭제 불가 (AU와 같은 트리거).
@@ -35,7 +35,7 @@
 ## 4. DB — `0005_sg_signature.up.sql`
 ```sql
 signature.signature(id uuid pk, signer_id uuid not null, signer_name text not null,
-  meaning text check (meaning in ('PERFORMED','VERIFIED','APPROVED','REVIEWED')),
+  meaning text check (meaning in ('PERFORMED','VERIFIED','APPROVED')),
   reason text, target_type text not null, target_id text not null, target_hash bytea not null,
   signed_at timestamptz not null)
 -- index (target_type, target_id); append-only 트리거

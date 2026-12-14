@@ -1,6 +1,6 @@
 # C02 — 도메인 지도 (Bounded Context · Context Map · 유비쿼터스 언어)
 
-> 1주차 D03에서 이 초안을 검토·확정한다. 확정본과 다르면 확정본이 우선.
+> **D03 확정 반영(v1).** 상세 기준: `docs/design/04-context-map.md`(경계·이벤트·포트·결정), `docs/design/05-domain-model.md`(애그리거트·불변식·정책). 이 문서는 요약본이며, 다르면 design 문서가 우선.
 
 ## 1. 하위 도메인 분류
 
@@ -19,46 +19,52 @@
 | ID | 식별인증 | 사용자, 역할, 로그인 세션, 재인증 | User, Session | `identity` |
 | SG | 전자서명 | 서명 의미(수행·확인·승인)와 대상 바인딩 | Signature | `signature` |
 | RC | 레시피 | 마스터 레시피 작성·버전·승인·유효화 | MasterRecipe(+RecipeVersion) | `recipe` |
-| BT | 배치실행 | 배치(제어 레시피) 생성, 단계 착수·완료, 순서 강제, 보류 | Batch(+Step) | `batch` |
-| MT | 원료 | 원료 LOT, 시험 상태, 재시험일·사용기한, 수량 | MaterialLot | `material` |
+| BT | 배치실행 | 배치(제어 레시피) 생성·작업지시 발행, 단계 착수·완료, 순서·게이트, 보류, 포장 LOT·포장재 기록 | Batch(+Step, BatchHold) | `batch` |
+| MT | 원료 | 원료·포장재 LOT, 시험 상태, 재시험일·사용기한, 수량, 사용 가능 판정 | MaterialLot(kind RAW·PACKAGING) | `material` |
 | DP | 칭량 | 칭량 지시, 저울 값, 허용 오차 판정, 원료 소비 | DispenseOrder(+DispenseRecord) | `dispensing` |
-| EQ | 설비청소 | 설비·실·저울 마스터, 청소 상태·유효기간, 저울 점검, 라인 클리어런스 | Equipment, Room | `equipment` |
+| EQ | 설비청소 | 설비·실·저울 마스터, 청소 상태·유효기간, 저울 점검, 사용 예약, 라인 클리어런스 | Equipment, Room, LineClearance | `equipment` |
 | HT | 보관시간 | 중간 제품 보관 시간 시계, 경고·초과 판정, QA 예외 승인 | HoldClock | `holdtime` |
-| QC | 품질IPC | IPC 계획, 측정값 입력, 규격 판정, 연속 이탈 감지 | IpcSession(+IpcResult) | `quality` |
-| DV | 일탈 | 일탈 생성·조사·CAPA·종결 | Deviation | `deviation` |
+| QC | 품질IPC | IPC 측정값 입력, 규격 판정, 연속 이탈 감지 | IpcSeries(+IpcResult) | `quality` |
+| DV | 일탈 | 일탈 생성·조사·CAPA·종결, 보류·해제 요청 | Deviation(+Capa) | `deviation` |
 | GN | 계보 | 원료 LOT → 배치 → 포장 LOT 연결, 정·역추적 | GenealogyLink (그래프) | `genealogy` |
 | LS | LineSim연동 | 외부 시뮬레이터 이벤트를 도메인 명령으로 번역(ACL) | — | `linesim` (수신 로그) |
-| RV | 검토출하 | 예외 기반 배치 기록 검토, 출하 승인/거부 | BatchReview | `review` |
+| RV | 검토출하 | 예외 기반 배치 기록 검토, 출하 승인/거부 결정 | BatchReview(+ReviewException) | `review` |
 
 ## 3. 컨텍스트 맵 (누가 누구에게 기대는가)
 
 ```mermaid
 flowchart LR
-    RC["RC 레시피"] -- "RecipeVersion 조회(공개 언어)" --> BT["BT 배치실행"]
-    EQ["EQ 설비청소"] -- "EquipmentReadiness 조회" --> BT
-    HT["HT 보관시간"] -- "HoldGate 조회" --> BT
-    BT -- "StepCompleted 이벤트" --> HT
-    MT["MT 원료"] -- "LotEligibility 조회" --> DP["DP 칭량"]
-    DP -- "MaterialConsumed 이벤트" --> MT
-    DP -- "DispenseCompleted 이벤트" --> BT
-    QC["QC 품질IPC"] -- "IpcExcursionDetected 이벤트" --> DV["DV 일탈"]
-    HT -- "HoldTimeExceeded 이벤트" --> DV
-    DV -- "BatchHoldRequested / Released 이벤트" --> BT
-    DP & BT -- "소비·산출 이벤트" --> GN["GN 계보"]
-    LS["LS LineSim(ACL)"] -- "번역된 명령" --> BT & QC
-    BT & DV & QC & HT & DP --> RV["RV 검토출하(읽기 모델)"]
-    SG["SG 전자서명"] -. "서명 서비스" .-> RC & BT & DV & RV & HT
-    AU["AU 감사"] -. "공유 커널: AuditWriter 포트" .-> ALL["모든 컨텍스트"]
+    RC["RC 레시피"] -- "RecipeCatalog(공개 언어)" --> BT["BT 배치실행"]
+    EQ["EQ 설비청소"] -- "EquipmentReadiness · EquipmentReservation(호출자 tx)" --> BT
+    HT["HT 보관시간"] -- "HoldTimeGate" --> BT
+    DP["DP 칭량"] -- "DispenseStatus(완료 게이트)" --> BT
+    MT["MT 원료"] -- "LotEligibility" --> DP
+    BT -- "StepState · IpcSpecs" --> QC["QC 품질IPC"]
+    BT -- "BatchStatus · HoldState" --> RV["RV 검토출하"]
+    DV["DV 일탈"] -- "OpenByBatch" --> RV
+    BT -. "StepStarted/Completed" .-> HT & EQ
+    DP -. "MaterialConsumed" .-> MT
+    BT -. "PackagingMaterialConsumed" .-> MT
+    QC -. "IpcExcursionDetected" .-> DV
+    HT -. "HoldTimeExceeded" .-> DV
+    BT -. "ProcessParameterExcursion" .-> DV
+    DV -. "BatchHoldRequested / ReleaseRequested" .-> BT
+    RV -. "ReviewStarted · BatchReleased/Rejected" .-> BT
+    DP & BT & RV -. "소비·산출·결정 이벤트" .-> GN["GN 계보"]
+    LS["LS LineSim(ACL)"] -- "StepCommands · IpcCommands" --> BT & QC
+    SG["SG 전자서명"] == "SignatureService(호출자 tx)" ==> ALL["업무 컨텍스트"]
+    AU["AU 감사"] == "AuditWriter(호출자 tx)" ==> ALL
 ```
+실선 = 동기 contract 포트, 점선 = 이벤트(outbox → inbox), 굵은 선 = 공유 커널. 전체 맵은 `docs/design/04-context-map.md` §2.
 
 ### 관계 유형
 | 관계 | 유형 | 설명 |
 |---|---|---|
 | RC → BT | 공개 언어(Published Language) | BT는 배치 생성 시 승인된 레시피 버전을 **스냅샷으로 복사**한다. 이후 레시피가 바뀌어도 배치는 영향 없음 |
-| EQ/HT/MT → BT/DP | 고객-공급자 | 하류(BT/DP)가 필요한 조회 포트를 상류가 제공 |
-| LS → BT/QC | 부패 방지 계층(ACL) | 외부 이벤트 형식이 도메인 안으로 새지 않게 번역 |
+| EQ/HT/DP/MT → BT/DP | 고객-공급자 | 하류(BT/DP)가 정의한 게이트에 상류 contract 구현을 꽂음. EQ 예약만 호출자 tx 쓰기 포트(D03 결정 2) |
+| LS → BT/QC | 부패 방지 계층(ACL) | 외부 이벤트 형식이 도메인 안으로 새지 않게 번역, BT `StepCommands`·QC `IpcCommands` contract 명령 포트만 호출 |
 | AU, SG | 공유 커널 / 오픈 호스트 | 모든 컨텍스트가 같은 인터페이스로 사용 |
-| RV | 순응자(Conformist) 읽기 모델 | 다른 컨텍스트 이벤트를 구독해 검토용 프로젝션을 만든다 |
+| RV | 순응자(Conformist) 읽기 모델 + 결정 | 다른 컨텍스트 이벤트를 구독해 검토용 프로젝션을 만들고, 결정은 `ReviewStarted`·`BatchReleased/Rejected` 이벤트로 BT에 전달(D03 결정 3) |
 
 ## 4. 컨텍스트 간 통신 규칙 (어기면 리뷰에서 반려)
 
@@ -68,29 +74,35 @@ flowchart LR
 4. **명령은 소유 컨텍스트에서만** — 예: 배치 보류는 DV가 직접 `batch.batch`를 바꾸지 않고 `BatchHoldRequested` 이벤트 → BT가 자기 규칙으로 보류.
 5. **이벤트 이름은 과거형 사실** — `StepCompleted`, `DeviationRaised`. 명령은 명령형 — `StartStep`, `RaiseDeviation`.
 
-## 5. 도메인 이벤트 카탈로그 (초안)
+## 5. 도메인 이벤트 카탈로그 (D03 확정 — 필드·작업 연결은 `docs/design/04-context-map.md` §4)
 
 | 이벤트 | 발행 | 구독 | 주요 필드 |
 |---|---|---|---|
-| RecipeVersionApproved | RC | (BT 조회용 캐시) | recipe_id, version, approved_by |
-| BatchCreated | BT | GN, RV | batch_id, recipe_version_id, product_code |
-| StepStarted / StepCompleted | BT | HT, GN, RV | batch_id, step_id, step_code, at |
-| BatchHeld / BatchHoldReleased | BT | RV | batch_id, reason, deviation_id |
+| RecipeVersionApproved / RecipeVersionMadeEffective | RC | (RV 표시) | recipe_id, version, signature_id |
+| BatchCreated | BT | DP, GN, RV | batch_id, batch_no, recipe_version_id, product_code |
+| BatchIssued | BT | RV | batch_id, issued_by |
+| StepStarted | BT | HT, GN, RV | batch_id, step_id, step_code, equipment_id, at |
+| StepCompleted | BT | HT, EQ, GN, RV | batch_id, step_id, step_code, at, yield |
+| ProcessParameterExcursion | BT | DV, RV | batch_id, step_id, param_code, value |
 | BatchCompleted | BT | RV | batch_id |
-| DispenseCompleted | DP | BT, GN | batch_id, step_id, lot_id, qty |
-| MaterialConsumed | DP | MT, GN | lot_id, qty, batch_id |
-| HoldTimeWarning / HoldTimeExceeded | HT | DV, RV, (SSE) | batch_id, from_step, remaining |
-| HoldTimeExceptionApproved | HT | RV | batch_id, approver, signature_id |
-| IpcResultRecorded | QC | RV | batch_id, test, value, verdict |
-| IpcExcursionDetected | QC | DV | batch_id, test, consecutive_count |
-| DeviationRaised / DeviationClosed | DV | BT, RV | deviation_id, batch_id, severity |
+| BatchHeld / BatchHoldReleased | BT | RV, GN | batch_id, deviation_id, reason |
+| PackagingLotProduced | BT | GN | batch_id, packaging_lot_no, qty |
+| PackagingMaterialConsumed | BT | MT, GN | batch_id, material_lot_id, qty |
+| MaterialLotReleased / MaterialLotRejected | MT | (RV 표시) | lot_id |
+| MaterialConsumed | DP | MT, GN | lot_id, qty, uom, batch_id |
+| DispenseCompleted | DP | RV | batch_id, step_id |
+| HoldTimeWarning / HoldTimeExceeded | HT | DV(Exceeded), RV, (SSE) | batch_id, clock_id, deadline |
+| HoldTimeExceptionApproved | HT | RV | batch_id, clock_id, deviation_id, signature_id |
+| IpcResultRecorded | QC | RV | batch_id, test_code, value, verdict |
+| IpcExcursionDetected | QC | DV | batch_id, test_code, consecutive_count, result_ids |
+| DeviationRaised / DeviationInvestigationStarted / DeviationClosed | DV | RV | deviation_id, batch_id, severity |
 | BatchHoldRequested / BatchHoldReleaseRequested | DV | BT | batch_id, deviation_id |
-| PackagingLotProduced | BT | GN | batch_id, packaging_lot_id |
-| BatchReleased / BatchRejected | RV | GN | batch_id, decision, signature_id |
+| ReviewStarted | RV | BT | batch_id, review_id |
+| BatchReleased / BatchRejected | RV | BT, GN | batch_id, decision, signature_id |
 
 ## 6. 유비쿼터스 언어 (코드·화면·문서 모두 같은 단어)
 
-> 요약본이다. 전체 용어(68개)·열거값·예시는 `docs/design/03-glossary.md`(D01)가 기준이며, 충돌하면 그 문서를 따른다.
+> 요약본이다. 전체 용어(70개)·열거값·예시는 `docs/design/03-glossary.md`(D01)가 기준이며, 충돌하면 그 문서를 따른다.
 
 | 한국어 | 코드 이름 | 정의 |
 |---|---|---|
@@ -99,9 +111,11 @@ flowchart LR
 | 배치 / 제어 레시피 | Batch | 레시피 버전 하나로 실제 생산하는 단위. 생성 시 레시피를 스냅샷 |
 | 단위 공정 | UnitProcedure | ISA-88. 칭량·혼합·과립·건조·타정·코팅·포장 |
 | 단계 | Step (Operation/Phase 간소화) | 작업자가 착수·완료하는 최소 실행 단위 |
+| 작업지시 발행 | Issue (`BatchIssued`) | 생성된 배치를 현장에 내림. "Release"(출하 승인)와 구분 |
 | 착수 / 완료 | Start / Complete | 단계 상태 전이 명령 |
-| 보류 | Hold | 배치 진행을 막는 상태. 일탈·QA 판단으로 걸고 해제 |
-| 원료 LOT | MaterialLot | 입고 단위. 시험 상태·재시험일·사용기한을 가짐 |
+| 보류 | Hold (`HoldState` NONE·ON_HOLD) | 배치 진행을 막는 별도 상태 축. 일탈·QA 판단으로 걸고 해제. 보관 시간(HoldTime)과 다른 말 |
+| 원료 LOT | MaterialLot | 입고 단위(원료·포장재). 시험 상태·재시험일·사용기한을 가짐 |
+| 포장 LOT | PackagingLot | 포장 공정 산출 완제품 단위 `<batch_no>-P<n>`. MaterialLot과 다른 말 |
 | 재시험일 | RetestDate | 이 날 이후 재시험 없이 사용 불가 |
 | 칭량 | Dispense | 레시피 지시량만큼 원료를 저울로 계량 |
 | 허용 오차 | Tolerance | 지시량 대비 ±% 범위 |

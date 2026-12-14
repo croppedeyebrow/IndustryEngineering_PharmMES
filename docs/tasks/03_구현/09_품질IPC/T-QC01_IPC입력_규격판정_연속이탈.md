@@ -15,7 +15,7 @@
 ## 2. 도메인 규칙
 - INV-QC-1: IPC 입력은 해당 단계가 `IN_PROGRESS`일 때만 — BT 조회 포트 `StepState(batchID, stepID)`로 확인 → 아니면 `QC_STEP_NOT_IN_PROGRESS`.
 - INV-QC-2: 판정: `lsl ≤ value ≤ usl` → `PASS`, 아니면 `FAIL`. 규격은 배치 스냅샷의 `recipe_ipc_spec` (BT 조회 포트 `IpcSpecs(batchID, stepCode)`).
-- INV-QC-3: 샘플 단위 입력(`sample_no` 증가). 정제 무게처럼 n개 측정 → 평균·개별 모두 판정할지는 D03 결정(MVP: 샘플 평균 1값 판정, 개별값 저장).
+- INV-QC-3: 샘플 단위 입력(`sample_no` 증가). 정제 무게처럼 n개 측정 → **샘플 평균 1값으로 판정, 개별값 저장**(D03 확정).
 - INV-QC-4: 연속 이탈: 같은 (batch, step, test_code)에서 최근 연속 FAIL 수 ≥ `consecutive_limit`(기본 3) → `IpcExcursionDetected{consecutive_count, result_ids}` **이 구간에서 1회만** 발행(PASS가 나오면 구간 초기화).
 - INV-QC-5: 입력값 정정은 원본 유지 + 정정 행 추가(사유 필수) — 덮어쓰기 금지. 판정은 최신 유효값 기준.
 

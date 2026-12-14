@@ -72,7 +72,7 @@ LineSim 본판 실시간 연동·OPC UA(V1), 자동 서명.
 ```
 (C01 §5 공통 머리말)
 작업: T-LS01 LineSim MVP-0 재생.
-외부 이벤트 타입은 linesim 패키지 안에만 존재하고, 번역 후에는 BT·QC의 app 명령 포트만 호출해라(ACL).
+외부 이벤트 타입은 linesim 패키지 안에만 존재하고, 번역 후에는 BT `StepCommands`·QC `IpcCommands` contract 명령 포트만 호출해라(ACL, D03).
 LineSim 외부 타입은 linesim/domain 또는 app 내부에만 두고 contract에 노출하지 마라(archtest R2가 막는다).
 ipc_excursion.jsonl 시나리오 파일을 만들고, 재생 결과가 시나리오 ③ 시험과 같은 상태가 되는지 검증해라.
 ```

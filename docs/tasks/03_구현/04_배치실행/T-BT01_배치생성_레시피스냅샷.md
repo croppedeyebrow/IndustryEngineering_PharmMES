@@ -22,15 +22,15 @@
 ## 3. 시스템 설계
 - 애그리거트: `Batch`(루트) ⊃ `Step`들 — 순서 불변식이 배치 전체에 걸치므로 한 애그리거트 (D03 결정 확인)
 - 사용 포트: `recipe.RecipeCatalog.GetEffectiveVersion`
-- 발행 이벤트: `BatchCreated`(DP가 칭량 지시 생성, GN·RV 구독), `BatchReleasedToFloor`
+- 발행 이벤트: `BatchCreated`(DP가 칭량 지시 생성, GN·RV 구독), `BatchIssued`
 - **배치 이벤트 로그**: 모든 Batch 상태 변경은 `batch.batch_event`에도 같은 tx로 기록 (T-BT04 복구 검증의 재료 — 지금부터 쌓아야 함)
-- 감사 action: `batch.batch.created|released_to_floor|cancelled`
+- 감사 action: `batch.batch.created|issued|cancelled`
 
 ## 4. DB — `0008_bt_batch.up.sql`
 ```sql
 batch.batch(id, batch_no unique, product_code, recipe_version_id, recipe_snapshot jsonb,
   planned_qty numeric, uom, state check(...), hold_state check (hold_state in ('NONE','ON_HOLD')) default 'NONE',
-  version, created_at, created_by, released_at, released_by)
+  version, created_at, created_by, issued_at, issued_by)
 batch.step(id, batch_id references batch.batch, seq, step_code, unit_procedure, name,
   state check (state in ('PENDING','READY','IN_PROGRESS','COMPLETED')),
   requires_verification bool, equipment_id uuid null, started_at, started_by, completed_at, completed_by,

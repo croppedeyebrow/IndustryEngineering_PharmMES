@@ -16,14 +16,15 @@
 - INV-EQ-7: 착수 요청의 설비 class = 레시피 단계의 `equipment_class` — 아니면 `EQ_WRONG_EQUIPMENT_CLASS`.
 - INV-EQ-8: `EquipmentReadiness.Check` 사유가 있으면 착수 차단 (`EQ_CLEAN_EXPIRED` 등).
 - INV-EQ-9: 한 설비는 동시에 한 배치 단계만 IN_USE — `EQ_IN_USE_BY_OTHER_BATCH`.
-- INV-EQ-10: `StepStarted` → 설비 `IN_USE`(배치·단계 ID 기록), `StepCompleted` → `DIRTY`(dirty_since=완료 시각). 이벤트 처리 멱등.
+- INV-EQ-10: 설비 `IN_USE`(배치·단계 ID 기록)는 착수 tx의 예약(INV-EQ-12)으로 전이. `StepCompleted` → `DIRTY`(dirty_since=완료 시각) + 예약 해제. 이벤트 처리 멱등.
+- INV-EQ-12 (D03): `EquipmentReservation.Reserve(ctx, tx, equipmentID, batchID, stepID)`는 **호출자(BT 착수) tx**에서 조건부 UPDATE(`… WHERE id=$1 AND cleaning_status='CLEAN' AND in_use_step_id IS NULL`) — 0행이면 사유 반환, 착수 tx 전체 롤백.
 - INV-EQ-11: 포장 단위 공정 착수 전, 해당 실·배치의 라인 클리어런스 기록(체크리스트 전 항목 확인 + 수행자·확인자 서명) 필요 — `EQ_LINE_CLEARANCE_MISSING`. 클리어런스는 직전 포장 배치 이후의 것이어야 함.
 
 ## 3. 시스템 설계
 - **경쟁 조건 주의**: 게이트 조회(EQ)와 착수(BT)가 다른 트랜잭션이면 두 배치가 같은 설비를 동시에 잡을 수 있다. 해결안(ADR 또는 D03 결정):
   - A. EQ에 `ReserveForStep(equipmentID, batchID, stepID)` 명령 — BT 착수 tx 안에서 같은 DB tx로 호출(모듈형 모놀리스라 가능, 단 경계 위반 소지) 
   - B. `equipment.equipment`에 `in_use_by_step uuid` + 조건부 UPDATE를 EQ 포트가 **호출자 tx를 받아** 수행(포트 시그니처에 tx 전달 — AU·SG와 같은 패턴)
-  - 권장: **B** (같은 tx, 포트 경유, 경계 유지). 결정 기록.
+  - 권장: **B** (같은 tx, 포트 경유, 경계 유지). → **D03 확정: B** (`docs/design/04-context-map.md` §6 결정 2, `05-domain-model.md` §5). ADR로 남김(D06).
 - `EquipmentReadinessGate`(BT 착수 게이트) 교체 + `LineClearanceGate`(포장 단계만)
 - 감사 action: `equipment.reserved|released|status.dirty`, `equipment.line_clearance.recorded`
 
@@ -35,8 +36,8 @@
 ## 5. 백엔드
 | 파일 | 역할 |
 |---|---|
-| `internal/equipment/app/reserve.go` | tx 받는 예약/해제 |
-| `internal/equipment/adapter/events/step_handlers.go` | StepStarted/Completed 구독 |
+| `internal/equipment/app/reserve.go` | tx 받는 예약 (해제는 `StepCompleted` 처리) |
+| `internal/equipment/adapter/events/step_handlers.go` | StepCompleted 구독 |
 | `internal/equipment/app/line_clearance.go` | 기록·조회 |
 | `internal/batch/adapter/gates/equipment_gate.go` | Noop 교체 |
 | `internal/batch/adapter/gates/line_clearance_gate.go` | 포장 단계 전용 |

@@ -21,7 +21,7 @@
 ## 3. 시스템 설계
 - 저장: 인접 리스트 테이블 + PostgreSQL `WITH RECURSIVE` 조회 (깊이 제한 10, 순환 방지 경로 배열)
 - BT 추가: 포장 단계 완료 시 포장 LOT 번호 생성(`<batch_no>-P<n>`) + `PackagingLotProduced` 발행 (BT 작은 변경)
-- 포장재 소비: MVP는 포장 단계 기록 입력(포장재 LOT 스캔)으로 `PackagingMaterialConsumed` 발행 — BT 단계 기록 확장 또는 DP 재사용 결정(D03)
+- 포장재 소비: MVP는 포장 단계 기록 입력(포장재 LOT 스캔)으로 `PackagingMaterialConsumed` 발행 — **D03 확정: BT 포장 단계 완료 기록 확장**(포장재 LOT 스캔 + 사용 개수, INV-BT-18). 포장재 LOT은 MT `MaterialLot(kind=PACKAGING)`, 수량 차감은 MT가 이벤트 구독
 - 구독: `MaterialConsumed`, `StepCompleted`, `PackagingLotProduced`, `PackagingMaterialConsumed`, `BatchReleased/Rejected`(노드 상태 표시용)
 - 감사: 링크 생성은 시스템 행위로 감사(원인 이벤트 ID 포함)
 

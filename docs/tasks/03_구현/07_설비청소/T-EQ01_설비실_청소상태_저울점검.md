@@ -15,8 +15,8 @@
 ## 2. 도메인 규칙
 - 청소 상태: `DIRTY → CLEAN`(청소 기록, 수행자+확인자) → `IN_USE`(배치 단계 착수 시, T-EQ02) → `DIRTY`(단계 완료 시)
 - INV-EQ-1: 사용 가능 = `CLEAN` ∧ `now < clean_expires_at` ∧ 설비 상태 `ACTIVE`(정비중 아님). 사유: `EQ_NOT_CLEAN`, `EQ_CLEAN_EXPIRED`, `EQ_OUT_OF_SERVICE`.
-- INV-EQ-2: 청소 유효기간(DEHT)·미청소 허용시간(CHT)은 설비 등급(class)별 설정값. `clean_expires_at = cleaned_at + DEHT`.
-- INV-EQ-3: `DIRTY` 상태로 CHT 초과 → 경고 플래그(`DIRTY_HOLD_EXCEEDED`) — 이후 청소해도 기록에 남음(검토 예외 후보).
+- INV-EQ-2: 청소 유효기간(CEHT, Clean Equipment Hold Time)·미청소 허용시간(DEHT, Dirty Equipment Hold Time)은 설비 등급(class)별 설정값. `clean_expires_at = cleaned_at + CEHT`. (D03 수정: 이전 문구의 DEHT/CHT 혼동 정정)
+- INV-EQ-3: `DIRTY` 상태로 DEHT 초과 → 경고 플래그(`DIRTY_HOLD_EXCEEDED`) — 이후 청소해도 기록에 남음(검토 예외 후보).
 - INV-EQ-4: 청소 기록 확인자 ≠ 수행자.
 - INV-EQ-5: 저울 사용 가능 = 사용 가능(INV-EQ-1) ∧ 당일 점검 `PASS` ∧ `now < check.expires_at`. 점검: 표준 분동 측정값이 허용 범위(예: ±0.1%) 밖이면 `FAIL` → 사용 불가.
 - INV-EQ-6: 실(room)에도 같은 청소 규칙. 설비 사용 가능 판정에 소속 실 상태 포함.
@@ -61,7 +61,7 @@ D05의 `equipment.equipment`, `room`, `cleaning_log`, `scale_check` + `equipment
 
 ## 8. 시험
 - 단위: readiness 판정 표, 저울 점검 허용 범위 경계
-- 통합: `TestEQ_REQ001_CleanExpiresAfterDEHT`(FakeClock), `TestEQ_SamePersonVerifyBlocked`, `TestEQ_REQ_DP004_ScaleWithoutTodayCheck_NotReady`
+- 통합: `TestEQ_REQ001_CleanExpiresAfterCEHT`(FakeClock), `TestEQ_SamePersonVerifyBlocked`, `TestEQ_REQ_DP004_ScaleWithoutTodayCheck_NotReady`
 - 화면: 남은 시간 표시, 2인 서명 흐름
 
 ## 9. 완료 조건

@@ -73,7 +73,7 @@ D05의 `recipe.*` 테이블: `master_recipe`, `recipe_version`, `recipe_step`, `
 ```
 (C01 §5 공통 머리말)
 작업: T-RC01 마스터 레시피 작성·버전.
-RecipeVersion을 MasterRecipe와 별도 애그리거트로 둘지 먼저 장단점을 정리해 내 확인을 받아라(D03 결정 우선).
+RecipeVersion은 MasterRecipe 애그리거트 안에 둔다(D03 결정 5 — INV-RC-9를 한 tx로).
 RecipeSnapshot은 BT와의 공개 언어이므로 schema_version을 포함하고, 필드마다 주석으로 의미를 적어라.
 시드 레시피의 공정 조건 값은 그럴듯한 합성값으로 하되 '합성 데이터' 주석을 달아라.
 ```

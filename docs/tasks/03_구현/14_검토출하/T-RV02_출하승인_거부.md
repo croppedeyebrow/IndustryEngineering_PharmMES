@@ -19,11 +19,11 @@ QA가 검토를 마친 배치를 전자 서명으로 출하 승인 또는 거부
   - 배치 보류 아님 → `RV_BATCH_ON_HOLD`
   - 서명 검증 실패 0 → `RV_SIGNATURE_INVALID`
 - INV-RV-8: 승인 = QA `APPROVED` 서명(의미 표시 "출하 승인"), 거부 = QA `APPROVED` 서명 + 사유("출하 거부"). 서명 대상 = 검토 요약 스냅샷(예외 목록·확인 내역·지표 포함).
-- INV-RV-9: 결정은 1회, 번복 불가(MVP). BT에 `ReleaseBatch`/`RejectBatch` 명령 → 배치 `RELEASED`/`REJECTED`.
+- INV-RV-9: 결정은 1회, 번복 불가(MVP). `BatchReleased`/`BatchRejected` 발행 → BT 정책이 배치 `RELEASED`/`REJECTED` 전이(INV-BT-19, D03 결정 3).
 - INV-RV-10: 결정자는 해당 배치의 단계 수행자·확인자가 아니어야 함(독립성) — `RV_NOT_INDEPENDENT`.
 
 ## 3. 시스템 설계
-- 사용 포트: DV `OpenByBatch`, BT `ReleaseBatch/RejectBatch/HoldState`, SG `Sign`, `VerifyAll`
+- 사용 포트: DV `OpenByBatch`, BT `StepQuery.HoldState`, SG `Sign`, `VerifyAll` / 발행: `BatchReleased`, `BatchRejected`
 - 발행: `BatchReleased`, `BatchRejected` (GN 노드 상태 갱신)
 - 트랜잭션: 선행조건 확인(DV·BT 조회)과 결정 기록을 같은 tx에서 — DV 조회 포트도 호출자 tx를 받거나, 결정 직전 `FOR SHARE`로 일탈 행 잠금(경쟁: 승인하는 순간 새 일탈 생성) → 결정 기록
 - 감사 action: `review.decided`, `batch.batch.released|rejected`, `review.decision.BLOCKED`

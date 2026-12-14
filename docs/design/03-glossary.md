@@ -6,7 +6,7 @@
 | 작업 | D01 · 브랜치 `docs/D01-domain-research` |
 | 근거 | C02 §6(출발점 21개), `01-process-flow.md`, `02-regulations.md`(R-xx) |
 | 연관 | C02 §6(요약본 — **이 문서가 기준**), D03 도메인 모델, D04 상태 기계 |
-| 상태 | 초안 — **코드 이름은 D08에서 동결, 이후 변경은 ADR 필요** |
+| 상태 | 초안 + D03 갱신(#2·3·9·10·14·66 수정, #69·70 추가) — **코드 이름은 D08에서 동결, 이후 변경은 ADR 필요** |
 
 > **표기** — `코드 이름`은 Go 타입/TS 타입에 그대로 쓴다. 열거값은 `UPPER_SNAKE`.
 > `🆕` = C02 §6에 없던 새 용어(코드 이름 확인 필요). `✎` = C02와 달라진 것(이유는 비고).
@@ -19,19 +19,19 @@
 | # | 한국어 | 영어 | 코드 이름 | 정의 | 예시 | 컨텍스트 | 비고 |
 |---|---|---|---|---|---|---|---|
 | 1 | 마스터 레시피 | Master Recipe | `MasterRecipe` | 제품 하나를 만드는 표준 절차·조건·규격·원료 지시량. 버전 관리·승인 대상 | "PMX 500mg 정 마스터 레시피" | RC | R-16, R-21 |
-| 2 | 레시피 버전 | Recipe Version | `RecipeVersion` | 마스터 레시피의 특정 판. `DRAFT → IN_REVIEW → APPROVED → EFFECTIVE → RETIRED` (D04) | v3 승인본 | RC | |
-| 3 | 배치 / 제어 레시피 | Batch / Control Recipe | `Batch` | 레시피 버전 하나로 실제 생산하는 단위. 생성 시 레시피를 스냅샷 | 배치 `B2701-0001` | BT | ISA-88 Control recipe |
+| 2 | 레시피 버전 | Recipe Version | `RecipeVersion` | 마스터 레시피의 특정 판. `DRAFT → IN_REVIEW → APPROVED → EFFECTIVE → SUPERSEDED`/`RETIRED` (D04). 제품당 EFFECTIVE 1개(D03 INV-RC-9) | v3 승인본 | RC | |
+| 3 | 배치 / 제어 레시피 | Batch / Control Recipe | `Batch` | 레시피 버전 하나로 실제 생산하는 단위. 생성 시 레시피를 스냅샷 | 배치 `P500-27-0001` | BT | ISA-88 Control recipe |
 | 4 | 레시피 스냅샷 | Recipe Snapshot | `RecipeSnapshot` | 배치 생성 시 복사해 고정한 레시피 내용. 이후 레시피가 바뀌어도 불변 | | BT(소유), RC(공개 DTO) | 🆕 C02 §3 관계를 이름으로 |
 | 5 | 단위 공정 | Unit Procedure | `UnitProcedure` | ISA-88 절차 계층의 한 단계. 칭량·혼합·과립건조·타정·코팅·포장 | "과립·건조" | RC, BT | 계층 정의 R-21(미확인) |
 | 6 | 단계 | Step | `Step` | 작업자가 착수·완료하는 최소 실행 단위(Operation/Phase 간소화) | "건조", "최종 혼합" | BT | |
 | 7 | 착수 | Start | `StartStep` (명령) | 단계를 `IN_PROGRESS`로 바꾸는 명령. 선행조건 게이트 통과 필요 | | BT | 명령은 명령형(C02 §4-5) |
 | 8 | 완료 | Complete | `CompleteStep` (명령) | 단계를 `COMPLETED`로 바꾸는 명령. 완료 데이터(공정 조건·수율) 포함 | | BT | |
-| 9 | 배치 상태 | Batch Status | `BatchStatus` | `CREATED`, `IN_PROGRESS`, `ON_HOLD`, `COMPLETED`, `RELEASED`, `REJECTED` (D04) | | BT | 🆕 |
-| 10 | 단계 상태 | Step Status | `StepStatus` | `PENDING`, `IN_PROGRESS`, `COMPLETED` (D04) | | BT | 🆕 |
+| 9 | 배치 상태 | Batch Status | `BatchStatus` | `CREATED`, `ISSUED`, `IN_PROGRESS`, `COMPLETED`, `UNDER_REVIEW`, `RELEASED`, `REJECTED`, `CANCELLED` (D04). 보류는 상태가 아니라 별도 축 `HoldState`(#69) | | BT | 🆕 ✎ D03: `ON_HOLD` 분리 |
+| 10 | 단계 상태 | Step Status | `StepStatus` | `PENDING`, `READY`, `IN_PROGRESS`, `COMPLETED` (D04) | | BT | 🆕 ✎ D03: `READY` 추가 |
 | 11 | 보류 | Hold | `Hold` / `BatchHeld`(이벤트) | 배치 진행을 막는 상태. 일탈·QA 판단으로 걸고 해제. 보류 중 착수 불가 | | BT | 걸고 푸는 건 BT만(C02 §4-4) |
 | 12 | 공정 조건 | Process Parameter | `ProcessParameter` | 단계 수행 시 지켜야 할 조건 값과 범위(시간·온도·속도) | 급기 온도 60±5℃ | RC(정의), BT(기록) | 🆕 소유는 D03 G1 |
 | 13 | 수율 | Yield | `Yield` | 단계 산출량 ÷ 이론량 ×100 | 98.2% | BT | 🆕 R-15 4.20(g) |
-| 14 | 배치 번호 | Batch Number | `BatchNumber` | 배치를 식별하는 중복 없는 사람용 번호(자동 채번) | `B2701-0001` | BT | 🆕 형식 D05에서 |
+| 14 | 배치 번호 | Batch Number | `BatchNumber` | 배치를 식별하는 중복 없는 사람용 번호(자동 채번). 형식 `<제품코드>-<YY>-<4자리 순번>`, 제품·연도별 빈틈 없음 | `P500-27-0001` | BT | 🆕 ✎ D03 INV-BT-2 |
 | 15 | 중간 제품 | Intermediate Product | `IntermediateProduct` | 단계 사이에 존재하는 미완성 제품. 칭량 원료·습식 과립물·최종 혼합물·나정·코팅정 | 나정 | BT, HT | 🆕 |
 | 16 | 전자 배치 기록 | Electronic Batch Record (EBR) | `BatchRecord` | 한 배치의 모든 실행·측정·서명·예외 기록의 묶음(읽기 모델) | | RV(조회), 각 컨텍스트(원천) | 🆕 |
 
@@ -75,7 +75,7 @@
 | 40 | 보관 시간 시계 | Hold Clock | `HoldClock` | 구간 하나의 시작 시각·한계·경고 임계를 가진 시계 | | HT | |
 | 41 | 보관 시간 게이트 | Hold Gate | `HoldGate` | "다음 단계 착수 시 보관 시간 조건이 충족되나"를 답하는 조회 포트 | | HT(contract) | C02 §3 |
 | 42 | 보관 시간 예외 승인 | Hold Time Exception | `HoldTimeException` | 초과된 구간에 대해 QA가 서명으로 착수를 허용한 기록(사유 필수) | | HT | 🆕 |
-| 43 | 공정 중 시험 | In-Process Control (IPC) | `IpcSession`, `IpcResult` | 공정 중 시료 측정과 규격 판정. 세션 = 한 회차 측정 묶음 | 타정 30분마다 10정 | QC | R-13 |
+| 43 | 공정 중 시험 | In-Process Control (IPC) | `IpcSeries`, `IpcResult` | 공정 중 시료 측정과 규격 판정. 시리즈 = (배치, 단계, 시험 항목)의 연속 판정 단위(D03) | 타정 30분마다 10정 | QC | R-13 |
 | 44 | IPC 시험 항목 | IPC Test Type | `IpcTestType` | `TABLET_WEIGHT`, `HARDNESS`, `THICKNESS`, `FRIABILITY`, `DISINTEGRATION`, `LOD`, `COATING_WEIGHT_GAIN` | | QC | 🆕 |
 | 45 | 건조 감량 | Loss on Drying (LOD) | `IpcTestType.LOD` | 건조 후 과립의 수분 지표(%). 건조 종료 판정에 사용 | ≤ 2.0% | QC | 🆕 |
 | 46 | 규격 | Specification | `Specification` | 측정값의 판정 기준(하한·상한·목표) | 경도 8~12 kp | RC(정의), QC(판정) | 🆕 |
@@ -103,11 +103,13 @@
 | 63 | 배치 기록 검토 | Batch Review | `BatchReview` | 배치 하나의 예외 검토 진행과 결과 | | RV | |
 | 64 | 출하 승인 | Release | `Release` / `BatchReleased`(이벤트) | QA가 배치 사용 가능을 판정. 거부는 `BatchRejected` | | RV | R-14 §15, R-18 |
 | 65 | 계보 | Genealogy | `GenealogyLink` | 원료 LOT ↔ 배치 ↔ 포장 LOT 연결(그래프의 간선) | | GN | |
-| 66 | 포장 LOT | Packaging Lot | `PackagingLot` | 포장 단계에서 만들어진 완제품 단위 | `PK-2702-0007` | BT(생성), GN | 🆕 |
+| 66 | 포장 LOT | Packaging Lot | `PackagingLot` | 포장 단계에서 만들어진 완제품 단위. 번호 `<batch_no>-P<n>` (D03 INV-BT-18) | `P500-27-0001-P1` | BT(생성), GN | 🆕 |
 | 67 | 부패 방지 계층 | Anti-Corruption Layer (ACL) | (패키지 `internal/linesim`) | 외부 시스템 형식을 도메인 명령으로 번역해 도메인을 보호하는 경계 | LineSim 이벤트 → `StartStep` | LS | 🆕 |
 | 68 | ALCOA+ | ALCOA+ | — (개념) | 귀속성·판독성·동시성·원본성·정확성(ALCOA, R-19 ✅) + 완전·일관·지속·가용(+, R-20 미확인) | | 전체 | 🆕 |
+| 69 | 보류 상태 | Hold State | `HoldState` | 배치 진행 가능 여부 축. `NONE`, `ON_HOLD`. 열린 보류 사유(`BatchHold`)가 하나라도 있으면 `ON_HOLD`. 보관 시간(`HoldTime`)·설비 보관 시간(CEHT/DEHT)과 다른 말 | 일탈 DEV-27-0003으로 `ON_HOLD` | BT | 🆕 D03 |
+| 70 | 작업지시 발행 | Issue (Batch Issue) | `IssueBatch` / `BatchIssued`(이벤트) | 생성된 배치를 현장에 내려 첫 단계를 `READY`로 만드는 것. QA 출하 승인(`Release`, #64)과 구분하려고 "Release"를 쓰지 않음 | | BT | 🆕 D03 (이전 `RELEASED_TO_FLOOR`) |
 
-> 합계 68개 (완료 조건 40개 이상). C02 §6의 21개는 모두 포함(#1·2·3·5·6·7·8·11·18·20·23·27·31·32·39·43·49·55·57·62·64·65).
+> 합계 70개 (완료 조건 40개 이상, D03에서 #69·#70 추가). C02 §6의 21개는 모두 포함(#1·2·3·5·6·7·8·11·18·20·23·27·31·32·39·43·49·55·57·62·64·65).
 
 ---
 
