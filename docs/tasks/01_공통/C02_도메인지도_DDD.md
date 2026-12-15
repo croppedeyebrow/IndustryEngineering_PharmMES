@@ -51,6 +51,7 @@ flowchart LR
     DV -. "BatchHoldRequested / ReleaseRequested" .-> BT
     RV -. "ReviewStarted · BatchReleased/Rejected" .-> BT
     DP & BT & RV -. "소비·산출·결정 이벤트" .-> GN["GN 계보"]
+    MT & EQ -. "Material·EquipmentClass 등록/변경(사본)" .-> RC
     LS["LS LineSim(ACL)"] -- "StepCommands · IpcCommands" --> BT & QC
     SG["SG 전자서명"] == "SignatureService(호출자 tx)" ==> ALL["업무 컨텍스트"]
     AU["AU 감사"] == "AuditWriter(호출자 tx)" ==> ALL
@@ -89,6 +90,8 @@ flowchart LR
 | BatchHeld / BatchHoldReleased | BT | RV, GN | batch_id, deviation_id, reason |
 | PackagingLotProduced | BT | GN | batch_id, packaging_lot_no, qty |
 | PackagingMaterialConsumed | BT | MT, GN | batch_id, material_lot_id, qty |
+| MaterialRegistered / MaterialUpdated | MT | RC(사본) | code, name, type, uom, active, version |
+| EquipmentClassRegistered / EquipmentClassUpdated | EQ | RC(사본) | class, name, active, version |
 | MaterialLotReleased / MaterialLotRejected | MT | (RV 표시) | lot_id |
 | MaterialConsumed | DP | MT, GN | lot_id, qty, uom, batch_id |
 | DispenseCompleted | DP | RV | batch_id, step_id |

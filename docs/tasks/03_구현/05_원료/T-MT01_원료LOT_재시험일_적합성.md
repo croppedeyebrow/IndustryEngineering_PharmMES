@@ -35,9 +35,12 @@
 
 ## 4. DB — `0011_mt_material.up.sql`
 ```sql
-material.material(code pk, name, type check (type in ('API','EXCIPIENT','PACKAGING')), uom)
-material.material_lot(id, material_code, lot_no unique, supplier_lot, status check(...),
+material.material(code pk, name, type check (type in ('API','EXCIPIENT','PACKAGING')), uom, active, version)
+  -- D05: 등록·변경 시 MaterialRegistered/MaterialUpdated 발행(RC 사본), 재동기화용 MaterialCatalog.ListAll
+material.material_lot(id, material_code, lot_no unique, delivery_name, supplier, manufacturer, manufacturer_lot, state check(...),
   received_at, retest_date date, expiry_date date, qty_received, qty_on_hand numeric check (qty_on_hand >= 0), uom, version)
+material.lot_transaction(id, lot_id, kind check in ('RECEIPT','CONSUMPTION'), qty, qty_after, batch_id, source_event_id unique, at)  -- D05: 소비 이력·멱등
+-- 상세 docs/design/08-erd.md §7 (상태 컬럼 state — D05 결정 1)
 ```
 시드: 원료 10종(주성분 1~2, 부형제·결합제·붕해제·활택제·코팅제, 포장재 블리스터 필름·알루미늄·카톤). LOT 25개 — **재시험일 지난 부형제 LOT 1개, 격리 1개, 부적합 1개, 사용기한 임박 1개** 포함(시나리오용, 시드 주석에 표시).
 

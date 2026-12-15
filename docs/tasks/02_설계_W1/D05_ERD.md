@@ -18,6 +18,8 @@
 
 ## 3. 테이블 초안
 
+> **확정본: `docs/design/08-erd.md`.** 아래 초안과 다르면 확정본이 우선. 주요 변경: 상태 컬럼 `state` 통일, RC 사본 테이블(원료·설비 등급) + 동기화 이벤트, `equipment.equipment_class`(CEHT/DEHT), `material.lot_transaction`, 포장 LOT·포장재 사용 테이블, `audit.chain_head`, 운영 테이블 보존 기간, archtest R8.
+
 | 스키마 | 테이블 | 핵심 컬럼 | 작업 |
 |---|---|---|---|
 | platform | outbox | id, aggregate_type, aggregate_id, event_type, payload jsonb, occurred_at, published_at | T-PL02 |

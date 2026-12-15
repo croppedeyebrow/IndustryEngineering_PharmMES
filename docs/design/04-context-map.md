@@ -73,6 +73,7 @@ flowchart LR
 |---|---|---|
 | RC → BT | 공개 언어 | BT는 배치 생성 시 `RecipeSnapshot`(버전 필드 `schema_version`)을 복사. 이후 RC 변경 무관 |
 | EQ·HT·DP → BT | 고객-공급자 | BT가 정의한 게이트 인터페이스(`StartGate`/`CompleteGate`)를 상류 contract 구현이 채움 |
+| MT·EQ → RC | 이벤트 + 사본(D05) | 원료 코드·설비 등급 마스터 변경을 이벤트로 받아 RC가 자기 사본(`material_ref`, `equipment_class_ref`) 갱신. 레시피 작성 시 동기 호출 없음 |
 | MT → DP | 고객-공급자 | `LotEligibility`가 사유 코드·대체 LOT 후보까지 답함 |
 | BT → QC, BT·DV → RV | 고객-공급자(조회) | 읽기 전용 조회 포트 |
 | QC·HT·BT → DV, DV → BT, RV → BT | **이벤트 + 정책** | 다른 애그리거트 상태 변경은 모두 이 방식(교차 쓰기 0) |
@@ -114,11 +115,13 @@ flowchart LR
 | `BatchHeld` / `BatchHoldReleased` | BT | RV, GN(노드 표시) | batch_id, deviation_id, reason | T-DV01 |
 | `PackagingLotProduced` | BT | GN | batch_id, packaging_lot_no, qty | T-GN01 |
 | `PackagingMaterialConsumed` 🆕 | BT | MT(수량 차감), GN | batch_id, step_id, material_lot_id, qty(개수) | T-GN01 (결정 1) |
+| `MaterialRegistered` / `MaterialUpdated` 🆕 | MT | RC(원료 사본 갱신) | code, name, type, uom, active, version | T-MT01 (D05) |
 | `MaterialLotReleased` / `MaterialLotRejected` | MT | (RV 감사 표시) | lot_id, by | T-MT01 |
 | `DispenseCompleted` | DP | RV | batch_id, step_id | T-DP01 |
 | `MaterialConsumed` | DP | MT(수량 차감), GN | lot_id, qty, uom, batch_id, dispense_record_id | T-DP01 |
 | `HoldTimeWarning` / `HoldTimeExceeded` | HT | DV(Exceeded → 일탈), RV, SSE | batch_id, clock_id, from_step, to_step, deadline | T-HT01 |
 | `HoldTimeExceptionApproved` | HT | RV | batch_id, clock_id, deviation_id, signature_id | T-HT01 |
+| `EquipmentClassRegistered` / `EquipmentClassUpdated` 🆕 | EQ | RC(설비 등급 사본 갱신) | class, name, active, version | T-EQ01 (D05) |
 | `DirtyHoldExceeded` 🆕 | EQ | RV(검토 예외 `DIRTY_HOLD_EXCEEDED`) | equipment_id, last_batch_id, dirty_since | T-EQ01 (D04) |
 | `IpcResultRecorded` | QC | RV | batch_id, step_id, test_code, value, verdict | T-QC01 |
 | `IpcExcursionDetected` | QC | DV(일탈 MAJOR) | batch_id, step_id, test_code, consecutive_count, result_ids | T-QC01 |
@@ -146,6 +149,8 @@ flowchart LR
 | RC | `RecipeCatalog.GetEffectiveVersion(productCode)`, `GetVersion(id) → RecipeSnapshot` | 조회 | BT | T-RC01 |
 | BT | `StepQuery.StepState(batchID, stepID)`, `IpcSpecs(batchID, stepCode)`, `HoldState(batchID)`, `BatchStatus(batchID)` | 조회 | QC, RV | T-QC01, T-RV01, T-RV02 |
 | BT | `StepCommands.StartStep / CompleteStep` | BT 자기 tx | LS | T-LS01 |
+| MT | `MaterialCatalog.ListAll()` — RC 사본 재동기화 전용(관리 명령) | 조회 | RC | T-MT01 (D05) |
+| EQ | `EquipmentClassCatalog.ListAll()` — RC 사본 재동기화 전용 | 조회 | RC | T-EQ01 (D05) |
 | MT | `LotEligibility.Check(lotNo, materialCode, qty, at) → Eligibility{ok, reasons, alternatives(FEFO 3)}` | 조회 | DP, BT(포장재) | T-MT01 |
 | DP | `DispenseStatus.IsComplete(batchID, stepID)` | 조회 | BT(`CompleteGate`) | T-DP01 |
 | EQ | `EquipmentReadiness.Check(equipmentIDs, at)`, `CheckScale(scaleID, at)`, `LineClearanceValid(roomID, batchID)` | 조회 | BT, DP | T-EQ01, T-EQ02 |
@@ -178,3 +183,4 @@ flowchart LR
 | 8 | 포장재 LOT 소유(D01 G2) | **MT** — `MaterialLot` 유형 `PACKAGING` | 같은 상태·적합성 규칙 재사용, T-MT01 시드와 일치 | T-MT01 |
 | 9 | IPC 다중 측정 판정(T-QC01 미결) | **MVP: 샘플 평균 1값 판정, 개별값 저장** | 작업 문서 제안 그대로 확정 | T-QC01 |
 | 10 | 병렬 단계(T-BT03 미결) | **MVP 없음** — 배치당 IN_PROGRESS 단계 1개 | 순서 불변식 INV-BT-6이 단계를 직선으로 강제, 공정 흐름(01)도 직선 | T-BT03 |
+| 11 | 다른 컨텍스트 기준 코드(원료 코드·설비 등급) — D05 | **RC에 사본 + 동기화 이벤트**, 재동기화용 ListAll 조회 포트 | 레시피 작성 시 MT·EQ 동기 호출 없음(사용자 결정). 제품 코드는 스냅샷으로 전달 | T-RC01, T-MT01, T-EQ01 |

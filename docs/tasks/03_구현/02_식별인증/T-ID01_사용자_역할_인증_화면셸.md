@@ -29,7 +29,7 @@
 ## 4. DB — `0004_id_identity.up.sql`
 ```sql
 identity.app_user(id uuid pk, login_id text unique not null, display_name text not null,
-  password_hash text not null, status text check (status in ('ACTIVE','DISABLED')),
+  password_hash text not null, state text check (state in ('ACTIVE','DISABLED')),  -- D05 결정 1: state
   failed_count int default 0, locked_until timestamptz, version int default 1, created_at timestamptz)
 identity.user_role(user_id uuid references identity.app_user, role text check (...), primary key(user_id, role))
 identity.session(id bytea pk, user_id uuid, created_at, last_seen_at, expires_at, revoked_at)

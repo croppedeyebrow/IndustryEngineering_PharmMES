@@ -39,11 +39,12 @@ audit.audit_entry(seq bigint primary key, occurred_at timestamptz not null,
   actor_id uuid not null, actor_role text, context text not null, action text not null,
   entity_type text not null, entity_id text not null,
   batch_id uuid null,   -- 배치에 속한 행동이면 기록 (T-RV01이 배치별 BLOCKED 수집에 사용)
-  before jsonb, after jsonb, reason text, request_id text,
+  before jsonb, after jsonb, reason text, request_id text, cause_event_id uuid null,  -- D05
   prev_hash bytea not null, hash bytea not null)
 -- index (entity_type, entity_id, seq), index (occurred_at), index (action), index (batch_id, seq)
 -- trigger: BEFORE UPDATE OR DELETE → RAISE EXCEPTION 'audit is append-only'
 -- genesis 행: seq=0, prev_hash = 32바이트 0
+audit.chain_head(id smallint pk check (id = 1), last_seq bigint, last_hash bytea)  -- D05: FOR UPDATE로 seq·해시 직렬화
 ```
 
 ## 5. 백엔드

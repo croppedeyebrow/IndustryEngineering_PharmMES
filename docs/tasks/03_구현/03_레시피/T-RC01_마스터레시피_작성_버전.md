@@ -30,6 +30,7 @@
 ## 4. DB — `0006_rc_recipe.up.sql`
 D05의 `recipe.*` 테이블: `master_recipe`, `recipe_version`, `recipe_step`, `recipe_material`, `recipe_ipc_spec`, `recipe_hold_rule`
 - `unique(recipe_id, version_no)`, `unique(recipe_version_id, seq)`, `unique(recipe_version_id, step_code)`
+- D05 결정 2: 사본 테이블 `recipe.material_ref(code, name, type, uom, active, source_version)`, `recipe.equipment_class_ref(class, name, active, source_version)` — MT·EQ 이벤트(`MaterialRegistered/Updated`, `EquipmentClassRegistered/Updated`) 구독으로 갱신. 저장·제출 시 사본에 없거나 비활성이면 `RC_UNKNOWN_MATERIAL`·`RC_UNKNOWN_EQUIPMENT_CLASS`(INV-RC-11). 재동기화 관리 명령 `recipe-ref resync`. 상세 `docs/design/08-erd.md` §5
 - `params jsonb`: 단계별 공정 조건(예: 혼합 시간 분, 건조 온도, LOD 목표) — 스키마는 단위 공정별 JSON Schema로 검증
 시드: 제품 2종 (`PRD-A` 아세트아미노펜 500mg 정 가상, `PRD-B` 가상 필름코팅정)의 v1 DRAFT — 7개 단위 공정, 원료 10종 중 일부, IPC(무게·경도·두께·마손도), 보관 규칙 3개(과립→타정, 타정→코팅, 코팅→포장)
 

@@ -30,7 +30,7 @@
 | # | 🟦 명령 | 🟨 애그리거트 | 🟧 이벤트 / ⛔ | 🟪 정책 |
 |---|---|---|---|---|
 | 1 | CompleteStep(최종 혼합) | BT `Batch` | 🟧 `StepCompleted` | 🟪 단계가 완료되면 → HT가 보관 시계 시작(H3) (P-02) |
-| 2 | (시간 경과 — 스케줄러) | HT `HoldClock` | 🟧 `HoldTimeWarning`(80%) | 🟪 경고 시각이 지나면 → 경고 1회 발행 (P-17) |
+| 2 | (시간 경과 — 스케줄러) | HT `HoldClock` | 🟧 `HoldTimeWarning`(80%) | 🟪 경고 시각이 지나면 → 경고 1회 발행 (P-04) |
 | 3 | (시간 경과) | HT `HoldClock` | 🟧 `HoldTimeExceeded` | 🟪 보관 시간이 초과되면 → DV가 일탈 생성(MAJOR) (P-10) → 🟧 `DeviationRaised`, 🟧 `BatchHoldRequested` |
 | 4 | StartStep(타정) | BT `Batch` + `StartGate` | ⛔ `HT_HOLD_TIME_EXCEEDED` (+ 보류 처리 후엔 `BT_BATCH_ON_HOLD`도 함께 반환 — INV-BT-11) | 🟪 보류 요청이 오면 → BT 보류 (P-12) |
 | 5 | ApproveHoldTimeException (QA, APPROVED 서명, 일탈 ID) | HT `HoldClock` | 🟧 `HoldTimeExceptionApproved` | — |
@@ -136,7 +136,7 @@ classDiagram
 
 ```mermaid
 classDiagram
-    class User { +id UUID  +login_id  +roles Set~Role~  +status ACTIVE|DISABLED  +failed_count  +locked_until }
+    class User { +id UUID  +login_id  +roles Set~Role~  +state ACTIVE|DISABLED  +failed_count  +locked_until }
     class Session { +id  +user_id  +last_seen_at  +revoked_at }
     class Role { <<enumeration>> OPERATOR VERIFIER QA ADMIN }
     User "1" --> "*" Session
@@ -194,7 +194,7 @@ classDiagram
     class MasterRecipe { +id  +product_code  +name }
     class RecipeVersion {
       +version int
-      +status DRAFT|IN_REVIEW|APPROVED|EFFECTIVE|SUPERSEDED|RETIRED
+      +state DRAFT|IN_REVIEW|APPROVED|EFFECTIVE|SUPERSEDED|RETIRED
       +author_id  +approved_signature_id
     }
     class RecipeStep { +seq  +step_code  +unit_procedure  +equipment_class  +requires_verification }
@@ -224,8 +224,9 @@ classDiagram
 | INV-RC-8 | 승인 = QA APPROVED 서명, 대상 = 버전 전체 스냅샷 | REQ-RC-003 |
 | INV-RC-9 | 제품당 EFFECTIVE ≤ 1, 유효화 시 이전 EFFECTIVE → SUPERSEDED (같은 tx) | REQ-RC-002 |
 | INV-RC-10 | 이미 생성된 배치는 영향 없음 | REQ-BT-001 |
+| INV-RC-11 🆕 | 원료 지시의 `material_code`·단계의 `equipment_class`는 RC 사본(`material_ref`·`equipment_class_ref`)에 있고 활성이어야 저장·제출 가능 — `RC_UNKNOWN_MATERIAL`, `RC_UNKNOWN_EQUIPMENT_CLASS` (D05 결정 2) | REQ-RC-001 |
 
-발행: `RecipeVersionApproved`, `RecipeVersionMadeEffective`. 제공: `RecipeCatalog`.
+발행: `RecipeVersionApproved`, `RecipeVersionMadeEffective`. 구독(D05): `MaterialRegistered/Updated`, `EquipmentClassRegistered/Updated` → 사본 갱신. 제공: `RecipeCatalog`.
 
 ### 2.6 BT 배치실행 (핵심)
 
@@ -233,7 +234,7 @@ classDiagram
 classDiagram
     class Batch {
       +id  +batch_no
-      +status CREATED|ISSUED|IN_PROGRESS|COMPLETED|UNDER_REVIEW|RELEASED|REJECTED|CANCELLED
+      +state CREATED|ISSUED|IN_PROGRESS|COMPLETED|UNDER_REVIEW|RELEASED|REJECTED|CANCELLED
       +hold_state NONE|ON_HOLD
       +recipe_snapshot RecipeSnapshot
       +planned_qty
@@ -245,7 +246,7 @@ classDiagram
       +seq  +step_code
       +state PENDING|READY|IN_PROGRESS|COMPLETED
       +started_at, started_by, completed_at, completed_by
-      +equipment_ids
+      +equipment_id (MVP 단계당 1대)
       +params Map  +yield_actual  +yield_theoretical
       +performed_sig_id  +verified_sig_id
       +version int
@@ -299,8 +300,7 @@ classDiagram
 classDiagram
     class MaterialLot {
       +id  +lot_no  +material_code
-      +kind RAW|PACKAGING
-      +status QUARANTINE|RELEASED|REJECTED|CONSUMED
+      +state QUARANTINE|RELEASED|REJECTED|CONSUMED
       +retest_date  +expiry_date
       +qty_on_hand  +uom
       +supplier  +manufacturer_lot  +received_at
@@ -318,7 +318,7 @@ classDiagram
 | INV-MT-6 🆕 | 입고 시 납품명·내부 코드·입고일·공급사·제조사 LOT·수량 필수, 초기 상태 QUARANTINE | REQ-MT-003 |
 | INV-MT-7 🆕 | 포장재 LOT(`kind=PACKAGING`)도 INV-MT-1~5 동일 적용 | REQ-MT-004 |
 
-발행: `MaterialLotReleased`, `MaterialLotRejected`. 구독: `MaterialConsumed`, `PackagingMaterialConsumed`. 제공: `LotEligibility`.
+발행: `MaterialLotReleased`, `MaterialLotRejected`. 구독: `MaterialConsumed`, `PackagingMaterialConsumed`. 발행(D05): `MaterialRegistered`, `MaterialUpdated`. 제공: `LotEligibility`, `MaterialCatalog.ListAll`(RC 재동기화 전용).
 
 ### 2.8 DP 칭량 (핵심)
 
@@ -357,13 +357,13 @@ classDiagram
 classDiagram
     class Equipment {
       +id  +code  +equipment_class  +room_id
-      +status ACTIVE|OUT_OF_SERVICE
-      +cleaning_status CLEAN|DIRTY|IN_USE
+      +service_state ACTIVE|OUT_OF_SERVICE
+      +cleaning_state CLEAN|DIRTY|IN_USE
       +cleaned_at  +clean_expires_at  +dirty_since
       +in_use_batch_id, in_use_step_id
       +dirty_hold_exceeded bool
     }
-    class Room { +id  +cleaning_status  +cleaned_at  +clean_expires_at }
+    class Room { +id  +cleaning_state  +cleaned_at  +clean_expires_at }
     class CleaningRecord { +performed_by  +verified_by  +at }
     class ScaleCheck { +result PASS|FAIL  +measured  +expires_at }
     class LineClearance { +room_id  +batch_id  +checklist  +performed_sig_id  +verified_sig_id }
@@ -385,9 +385,9 @@ classDiagram
 | INV-EQ-9 | 한 설비는 동시에 한 배치 단계만 IN_USE — `EQ_IN_USE_BY_OTHER_BATCH` | REQ-BT-004 |
 | INV-EQ-10 ✎ | IN_USE 전이는 착수 tx의 예약(INV-EQ-12)으로. `StepCompleted` → DIRTY(dirty_since=완료 시각) + 예약 해제, 멱등 | REQ-EQ-001, REQ-EQ-005 |
 | INV-EQ-11 | 포장 착수 전 해당 실·배치 라인 클리어런스(전 항목 + 수행자·확인자 서명, 직전 포장 배치 이후) — `EQ_LINE_CLEARANCE_MISSING` | REQ-EQ-003 |
-| INV-EQ-12 🆕 | `Reserve`는 호출자 tx에서 `UPDATE … SET cleaning_status='IN_USE', in_use_batch_id=$batch, in_use_step_id=$step WHERE id=$1 AND cleaning_status='CLEAN' AND in_use_step_id IS NULL AND clean_expires_at > now`, 0행 → 사유 반환(착수 tx 전체 롤백) | REQ-BT-004, REQ-BT-005 |
+| INV-EQ-12 🆕 | `Reserve`는 호출자 tx에서 `UPDATE … SET cleaning_state='IN_USE', in_use_batch_id=$batch, in_use_step_id=$step WHERE id=$1 AND cleaning_status='CLEAN' AND in_use_step_id IS NULL AND clean_expires_at > now`, 0행 → 사유 반환(착수 tx 전체 롤백) | REQ-BT-004, REQ-BT-005 |
 
-구독: `StepCompleted`. 제공: `EquipmentReadiness{Check, CheckScale, LineClearanceValid}`, `EquipmentReservation.Reserve`.
+구독: `StepCompleted`. 발행: `DirtyHoldExceeded`, (D05) `EquipmentClassRegistered`, `EquipmentClassUpdated`. 제공: `EquipmentReadiness{Check, CheckScale, LineClearanceValid}`, `EquipmentReservation.Reserve`, `EquipmentClassCatalog.ListAll`(RC 재동기화 전용).
 
 ### 2.10 HT 보관시간 (핵심)
 
@@ -454,7 +454,7 @@ classDiagram
     class Deviation {
       +id  +dev_no  +batch_id
       +source_key  +severity MINOR|MAJOR|CRITICAL
-      +status OPEN|UNDER_INVESTIGATION|PENDING_APPROVAL|CLOSED
+      +state OPEN|UNDER_INVESTIGATION|PENDING_APPROVAL|CLOSED
       +refs  +assignee_id
       +root_cause  +impact_assessment
       +hold_requested  +hold_release_requested
@@ -519,7 +519,7 @@ classDiagram
 classDiagram
     class BatchReview {
       +id  +batch_id  +reviewer_id
-      +status IN_REVIEW|RELEASED|REJECTED
+      +state IN_REVIEW|RELEASED|REJECTED
       +total_record_count  +exception_count
       +decision_sig_id  +decided_at
     }
@@ -557,7 +557,7 @@ classDiagram
 | AU | 9 | 0 | 9 |
 | ID | 5 | 2 | 7 |
 | SG | 9 | 0 | 9 |
-| RC | 10 | 0 | 10 |
+| RC | 10 | 1 | 11 |
 | BT | 17 | 4 | 21 (+ BT 소유 INV-DV-4, INV-SG-7) |
 | MT | 5 | 2 | 7 |
 | DP | 8 | 1 | 9 |
@@ -568,7 +568,7 @@ classDiagram
 | GN | 4 | 0 | 4 |
 | LS | 4 | 0 | 4 |
 | RV | 10 | 0 | 10 |
-| **계** | **117** | **11** | **128** |
+| **계** | **117** | **12** | **129** |
 
 모든 불변식에 REQ/NFR 연결 있음. 불변식이 직접 대응하지 않는 MVP 요구사항은 REQ-AU-005(엔터티 이력 조회), REQ-RV-005(정정 표시 출력), NFR-PERF-001(성능 목표) 3개뿐이다. 모두 조회·출력·성능 요구사항이라 각 작업의 시험이 직접 다룬다. (표에서 INV-SG-7은 SG·BT 두 절에 나오지만 1개로 셈)
 
@@ -594,6 +594,8 @@ classDiagram
 | P-14 | 검토가 시작되면 → 배치를 UNDER_REVIEW로 바꾼다 | `ReviewStarted` (RV) | BT `Batch` | INV-BT-19 |
 | P-15 | 출하가 결정되면 → 배치를 RELEASED/REJECTED로 바꾼다 | `BatchReleased`/`BatchRejected` (RV) | BT `Batch` | INV-BT-19 |
 | P-16 | 업무 이벤트·차단 감사가 생기면 → 검토 예외 목록에 반영한다 | 모든 업무 이벤트 + 감사 `*.BLOCKED` | RV 읽기 모델 | INV-RV-2 |
+| P-17 | 원료 마스터가 등록·변경되면 → RC 원료 사본을 갱신한다 | `MaterialRegistered`/`MaterialUpdated` (MT) | RC `material_ref`(사본, 애그리거트 아님) | INV-RC-11 |
+| P-18 | 설비 등급이 등록·변경되면 → RC 설비 등급 사본을 갱신한다 | `EquipmentClassRegistered`/`EquipmentClassUpdated` (EQ) | RC `equipment_class_ref` | INV-RC-11 |
 
 정책 실패 처리(공통): 구독 처리 실패는 재시도 후 dead-letter + 운영 경고. 정책은 상대 애그리거트의 불변식을 우회하지 않는다(예: P-15는 UNDER_REVIEW가 아니면 실패).
 알려진 시간 창: 정책은 비동기라 RV 결정과 새 일탈 생성 사이에 짧은 창이 있다. RV는 결정 tx에서 DV를 직접 조회해(INV-RV-7) 커밋된 일탈은 모두 막는다. 결정 직후 생성된 일탈은 출하 후 일탈로 남는다. D04 결정 4: 종결 배치에 온 보류 요청도 BT가 받아 기록하고 `post_decision_hold` 경고를 표시한다(리콜 판단은 MVP 범위 밖, `06-state-machines.md` §1-2).
@@ -664,7 +666,7 @@ type StartGate interface {
 | LS → BT·QC | contract 명령 포트, 소유 컨텍스트가 실행 | 교차 쓰기 아님 |
 | RV → DV | `OpenByBatch` 조회(`FOR SHARE`) | 읽기 |
 
-**어떤 컨텍스트도 다른 컨텍스트 스키마의 테이블에 SQL을 실행하지 않는다.** 구현 단계에서는 archtest(R1~R7)와 스키마별 DB 권한(D05)으로 강제한다.
+**어떤 컨텍스트도 다른 컨텍스트 스키마의 테이블에 SQL을 실행하지 않는다.** 구현 단계에서는 archtest R1~R7(import 경계)과 **R8(`adapter/postgres` SQL의 스키마 참조 검사)**로 강제한다. DB 역할은 `mes_app` 하나(D05 결정 3 — 호출자 tx 참여 포트와 역할 전환이 충돌하지 않도록).
 
 ---
 

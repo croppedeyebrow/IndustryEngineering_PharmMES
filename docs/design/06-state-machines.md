@@ -84,7 +84,7 @@ stateDiagram-v2
     CANCELLED --> [*]
 ```
 
-### 1-1. 진행 상태 (`status`)
+### 1-1. 진행 상태 (`state`)
 
 | 현재 | 명령 / 이벤트 | 다음 | 가드 | 발행 이벤트 | 감사 action | 에러 코드 |
 |---|---|---|---|---|---|---|
@@ -264,7 +264,7 @@ stateDiagram-v2
     IN_USE --> DIRTY: 🟧 StepCompleted
 ```
 
-### 6-1. 청소 상태 (`cleaning_status`)
+### 6-1. 청소 상태 (`cleaning_state`)
 
 | 현재 | 명령 / 이벤트 | 다음 | 가드 | 발행 이벤트 | 감사 action | 에러 코드 |
 |---|---|---|---|---|---|---|
@@ -274,12 +274,12 @@ stateDiagram-v2
 | IN_USE | 🟧 `StepCompleted` (같은 step_id) | DIRTY (`dirty_since` = 완료 시각, 예약 해제) | `in_use_step_id` = 이벤트 step_id (다르면 no-op + 경고) | — | `equipment.released` (system) | — |
 | DIRTY | ⏱ 스케줄러: `now ≥ dirty_since + DEHT` ∧ 플래그 없음 | DIRTY (`dirty_hold_exceeded = true`) | 1회 | `DirtyHoldExceeded` (last_batch_id 포함 → RV 예외) | `equipment.dirty_hold_exceeded` (system) | — |
 
-### 6-2. 정비 상태 (`status`)
+### 6-2. 정비 상태 (`service_state`)
 
 | 현재 | 명령 / 이벤트 | 다음 | 가드 | 발행 이벤트 | 감사 action | 에러 코드 |
 |---|---|---|---|---|---|---|
-| ACTIVE | 🟦 SetOutOfService (ADMIN, 사유) | OUT_OF_SERVICE | `cleaning_status ≠ IN_USE` | — | `equipment.status.changed` | `EQ_INVALID_STATE`, `AU_REASON_REQUIRED` |
-| OUT_OF_SERVICE | 🟦 SetActive (ADMIN, 사유) | ACTIVE + `cleaning_status = DIRTY` (`dirty_since = now`) | 사유 | — | `equipment.status.changed` | `AU_REASON_REQUIRED` |
+| ACTIVE | 🟦 SetOutOfService (ADMIN, 사유) | OUT_OF_SERVICE | `cleaning_state ≠ IN_USE` | — | `equipment.status.changed` | `EQ_INVALID_STATE`, `AU_REASON_REQUIRED` |
+| OUT_OF_SERVICE | 🟦 SetActive (ADMIN, 사유) | ACTIVE + `cleaning_state = DIRTY` (`dirty_since = now`) | 사유 | — | `equipment.status.changed` | `AU_REASON_REQUIRED` |
 
 정비 후 복귀하면 **반드시 DIRTY** — 정비 작업이 청소 상태를 보장하지 않으므로 재청소를 강제한다.
 

@@ -32,8 +32,9 @@ platform.outbox(id uuid pk, aggregate_type text, aggregate_id uuid, event_type t
   attempts int default 0, last_error text, dead bool default false)
   -- index (published_at) where published_at is null and not dead
 platform.inbox_dedup(consumer text, event_id uuid, processed_at timestamptz, primary key(consumer, event_id))
-platform.idempotency_key(key text, actor_id uuid, request_hash bytea, status_code int,
+platform.idempotency_key(key text, actor_id uuid, request_hash bytea, state text check (state in ('IN_PROGRESS','DONE')), status_code int,
   response jsonb, created_at timestamptz, primary key(key, actor_id))
+-- D05 결정 4: 전달 완료 outbox·inbox_dedup 30일, idempotency_key 24시간 후 정리 작업으로 삭제
 ```
 
 ## 5. 백엔드

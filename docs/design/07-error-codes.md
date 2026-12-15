@@ -116,6 +116,8 @@
 | `RC_INVALID_STATE` | 409 | 현재 상태에서 불가한 전이 | 06 §4 | ✓ | T-RC02 |
 | `RC_SELF_APPROVAL` | 409 | 승인자 = 작성자·마지막 수정자 | INV-RC-7 | ✓ | T-RC02 |
 | `RC_NOT_APPROVED` | 409 | APPROVED 아닌 버전 유효화 | INV-RC-9 | ✓ | T-RC02 |
+| `RC_UNKNOWN_MATERIAL` 🆕 | 422 | 원료 코드가 RC 사본에 없거나 비활성 | INV-RC-11 | ✓ | T-RC01 (D05) |
+| `RC_UNKNOWN_EQUIPMENT_CLASS` 🆕 | 422 | 설비 등급이 RC 사본에 없거나 비활성 | INV-RC-11 | ✓ | T-RC01 (D05) |
 
 ### BT 배치실행
 
@@ -225,6 +227,7 @@
 |---|---|
 | 기존(작업 문서) 코드 | 57 |
 | D04 신규 🆕 HTTP 코드 | 16 |
-| **HTTP 코드 합계** | **73** |
-| HTTP 400 / 401 / 403 / 404 / 409 / 422 / 500 | 2 / 3 / 2 / 1 / 47 / 17 / 1 |
+| D05 신규 🆕 HTTP 코드 | 2 |
+| **HTTP 코드 합계** | **75** |
+| HTTP 400 / 401 / 403 / 404 / 409 / 422 / 500 | 2 / 3 / 2 / 1 / 47 / 19 / 1 |
 | LS 수신 결과 코드(HTTP 아님) | 4 (신규 `LS_UNKNOWN_EVENT_TYPE` 포함) |

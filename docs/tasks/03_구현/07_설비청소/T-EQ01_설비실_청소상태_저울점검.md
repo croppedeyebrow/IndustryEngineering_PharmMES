@@ -34,7 +34,7 @@
 - 감사 action: `equipment.cleaning.recorded`, `equipment.scale_check.recorded`, `equipment.status.changed`
 
 ## 4. DB — `0012_eq_equipment.up.sql`
-D05의 `equipment.equipment`, `room`, `cleaning_log`, `scale_check` + `equipment.class_policy(class, deht_minutes, cht_minutes)`
+D05의 `equipment.equipment`, `room`, `cleaning_log`, `scale_check` + `equipment.equipment_class(class, name, ceht_minutes, deht_minutes, active, version)` (D05: `class_policy` 대체, CEHT/DEHT 정정. 등록·변경 시 `EquipmentClassRegistered/Updated` 발행 → RC 사본, 재동기화용 `EquipmentClassCatalog.ListAll`). 상태 컬럼은 `service_state`·`cleaning_state`(D05 결정 1). 상세 `docs/design/08-erd.md` §9
 시드: 실 4(칭량실, 과립실, 타정실, 포장실), 설비 7(저울 2 — 정밀·대형, 혼합기, 유동층 과립건조기, 타정기, 코팅기, 블리스터 포장기). **청소 만료된 혼합기 1대**(시나리오 ⑤), 점검 안 된 저울 1대.
 
 ## 5. 백엔드

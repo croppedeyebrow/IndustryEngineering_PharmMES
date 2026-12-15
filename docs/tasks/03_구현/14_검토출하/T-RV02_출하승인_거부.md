@@ -30,7 +30,7 @@ QA가 검토를 마친 배치를 전자 서명으로 출하 승인 또는 거부
 
 ## 4. DB — `0024_rv_decision.up.sql`
 - `review.batch_review`: `decision check (decision in ('RELEASED','REJECTED'))`, `decided_by, decided_at, decided_sig_id, decision_reason`
-- `batch.batch`: `released_at, released_by` 등 최종 상태 컬럼(필요 시)
+- (BT 소관) `batch.batch.decided_at`, `review_id`는 **BT가 `BatchReleased/Rejected` 정책으로 채운다** — RV는 BT 테이블에 쓰지 않음(D05, INV-BT-19)
 
 ## 5. 백엔드
 | 파일 | 역할 |
