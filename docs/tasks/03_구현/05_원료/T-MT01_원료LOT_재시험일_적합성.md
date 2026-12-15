@@ -13,9 +13,9 @@
 원료 LOT을 입고(모의)·판정하고, 어떤 LOT이 **지금 사용 가능한지**를 사유와 함께 답하는 조회 포트를 DP에 제공한다. ERP·LIMS는 모의 API로 대체.
 
 ## 2. 도메인 규칙
-- 상태: `QUARANTINE → RELEASED | REJECTED`, `RELEASED → CONSUMED`(수량 0), `→ EXPIRED`(사용기한 경과 확정 처리)
+- 상태: `QUARANTINE → RELEASED | REJECTED`, `RELEASED → REJECTED`, `RELEASED → CONSUMED`(수량 0). **`EXPIRED`는 저장 상태가 아님**(D04 결정 3 — 사용기한·재시험일 경과는 조회 시 계산, `docs/design/06-state-machines.md` §5)
 - INV-MT-1: 사용 가능 = `RELEASED` ∧ `now < retest_date` ∧ `now < expiry_date` ∧ `qty_on_hand ≥ 요청량` ∧ 원료 코드 일치.
-- INV-MT-2: 재시험일·사용기한 경과는 **조회 시 Clock으로 계산**(D04 결정). 사유 코드: `NOT_RELEASED`, `RETEST_DATE_PASSED`, `EXPIRED`, `INSUFFICIENT_QTY`, `WRONG_MATERIAL`.
+- INV-MT-2: 재시험일·사용기한 경과는 **조회 시 Clock으로 계산**(D04 확정). 사유 코드: `NOT_RELEASED`, `RETEST_DATE_PASSED`, `EXPIRED`, `INSUFFICIENT_QTY`, `WRONG_MATERIAL`.
 - INV-MT-3: 재시험 결과 입력(QA) 시 새 재시험일로 갱신 — 사유·서명 없이 불가(MVP: 사유 필수 + 감사).
 - INV-MT-4: 수량 차감은 `MaterialConsumed`·`PackagingMaterialConsumed` 이벤트 처리로만 (멱등, 음수 불가 → 음수가 되면 이벤트 처리 실패로 dead-letter + 경고).
 - INV-MT-5: 대체 LOT 후보 = 같은 원료 코드, 사용 가능, **재시험일 빠른 순(FEFO)**.

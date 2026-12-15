@@ -6,7 +6,7 @@
 | 작업 | D01 · 브랜치 `docs/D01-domain-research` |
 | 근거 | C02 §6(출발점 21개), `01-process-flow.md`, `02-regulations.md`(R-xx) |
 | 연관 | C02 §6(요약본 — **이 문서가 기준**), D03 도메인 모델, D04 상태 기계 |
-| 상태 | 초안 + D03 갱신(#2·3·9·10·14·66 수정, #69·70 추가) — **코드 이름은 D08에서 동결, 이후 변경은 ADR 필요** |
+| 상태 | 초안 + D03·D04 갱신(#2·3·9·10·14·66 수정, #69·70 추가) — **코드 이름은 D08에서 동결, 이후 변경은 ADR 필요** |
 
 > **표기** — `코드 이름`은 Go 타입/TS 타입에 그대로 쓴다. 열거값은 `UPPER_SNAKE`.
 > `🆕` = C02 §6에 없던 새 용어(코드 이름 확인 필요). `✎` = C02와 달라진 것(이유는 비고).
@@ -41,7 +41,7 @@
 |---|---|---|---|---|---|---|---|
 | 17 | 원료 | Material | `Material` | 원료 품목(마스터). 주성분·부형제·결합제·활택제·포장재 유형 | 유당수화물 | MT | 🆕 |
 | 18 | 원료 LOT | Material Lot | `MaterialLot` | 입고 단위. 시험 상태·재시험일·사용기한·수량을 가짐 | `ML-2612-0042` | MT | |
-| 19 | LOT 상태 | Lot Status | `LotStatus` | `QUARANTINE`(격리), `RELEASED`(적합), `REJECTED`(부적합) | | MT | 🆕 R-09 |
+| 19 | LOT 상태 | Lot Status | `LotStatus` | `QUARANTINE`(격리), `RELEASED`(적합), `REJECTED`(부적합), `CONSUMED`(소진). 기한 경과(`EXPIRED`)는 상태가 아니라 조회 시 계산(D04) | | MT | 🆕 R-09 |
 | 20 | 재시험일 | Retest Date | `RetestDate` | 이 날 이후에는 재시험 없이 사용 불가 | 2027-01-31 | MT | R-10 |
 | 21 | 사용기한 | Expiry Date | `ExpiryDate` | 이 날 이후 어떤 경우에도 사용 불가 | | MT | 🆕 |
 | 22 | LOT 적합성 | Lot Eligibility | `LotEligibility` | "지금 이 LOT을 이 배치에 써도 되나"를 답하는 조회 포트. 부적합 시 사유 코드(`RETEST_DATE_PASSED` 등) | | MT(contract) | C02 §3 |
@@ -62,7 +62,7 @@
 | 32 | 사용 후 미청소 허용 시간 | Dirty Equipment Hold Time (DEHT) | `DirtyHoldTime` | **사용 종료 → 청소 시작**까지 허용 시간. 넘으면 강화 청소/재평가 | 24h | EQ | ✎ C02는 약어를 CHT로 잘못 적음 → DEHT로 정정. R-26(미확인) |
 | 33 | 설비 | Equipment | `Equipment` | 혼합기·과립기·건조기·타정기·코터·포장기·저울 | `EQ-BL-01` | EQ | |
 | 34 | 작업실 | Room | `Room` | 공정이 이루어지는 방. 청소 상태를 가짐 | 칭량실 1 | EQ | |
-| 35 | 청소 상태 | Cleaning Status | `CleaningStatus` | `DIRTY`, `CLEAN`, `IN_USE` (D04). 유효기간 경과는 시간으로 판정(`CLEAN`이어도 만료면 사용 불가) | | EQ | 🆕 |
+| 35 | 청소 상태 | Cleaning Status | `CleaningStatus` | `DIRTY`, `CLEAN`, `IN_USE` (D04 확정). 유효기간 경과는 시간으로 판정(`CLEAN`이어도 만료면 사용 불가). 정비 상태(`ACTIVE`/`OUT_OF_SERVICE`)는 별도 축, 실의 `IN_USE`는 계산 표시 | | EQ | 🆕 |
 | 36 | 설비 준비 상태 | Equipment Readiness | `EquipmentReadiness` | "이 설비로 지금 착수해도 되나"를 답하는 조회 포트(청소·점검·사용 중 여부) | | EQ(contract) | C02 §3 |
 | 37 | 라인 클리어런스 | Line Clearance | `LineClearance` | 포장 착수 전 이전 제품·자재·문서가 남지 않았음을 2인이 확인하는 절차·기록 | | EQ | 🆕 R-15, R-17 |
 | 38 | 설비 로그북 | Equipment Logbook | `EquipmentLog` | 설비·작업실별 사용·청소·점검 이력의 시간순 조회 | | EQ | 🆕 R-15 4.31 |
@@ -72,7 +72,7 @@
 | # | 한국어 | 영어 | 코드 이름 | 정의 | 예시 | 컨텍스트 | 비고 |
 |---|---|---|---|---|---|---|---|
 | 39 | 보관 시간 | Hold Time | `HoldTime` | 공정 사이 중간 제품 보관 허용 시간(H1~H5) | H3 최종 혼합물 → 타정 120h | HT | R-11. 설비의 CEHT/DEHT와 다름 |
-| 40 | 보관 시간 시계 | Hold Clock | `HoldClock` | 구간 하나의 시작 시각·한계·경고 임계를 가진 시계 | | HT | |
+| 40 | 보관 시간 시계 | Hold Clock | `HoldClock` | 구간 하나의 시작 시각·한계·경고 임계를 가진 시계. 저장 상태 `RUNNING`, `STOPPED`, `EXCEPTION_APPROVED`; 화면의 경고·초과는 조회 시 계산(D04) | | HT | |
 | 41 | 보관 시간 게이트 | Hold Gate | `HoldGate` | "다음 단계 착수 시 보관 시간 조건이 충족되나"를 답하는 조회 포트 | | HT(contract) | C02 §3 |
 | 42 | 보관 시간 예외 승인 | Hold Time Exception | `HoldTimeException` | 초과된 구간에 대해 QA가 서명으로 착수를 허용한 기록(사유 필수) | | HT | 🆕 |
 | 43 | 공정 중 시험 | In-Process Control (IPC) | `IpcSeries`, `IpcResult` | 공정 중 시료 측정과 규격 판정. 시리즈 = (배치, 단계, 시험 항목)의 연속 판정 단위(D03) | 타정 30분마다 10정 | QC | R-13 |

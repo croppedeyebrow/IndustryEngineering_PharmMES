@@ -300,7 +300,7 @@ classDiagram
     class MaterialLot {
       +id  +lot_no  +material_code
       +kind RAW|PACKAGING
-      +status QUARANTINE|RELEASED|REJECTED
+      +status QUARANTINE|RELEASED|REJECTED|CONSUMED
       +retest_date  +expiry_date
       +qty_on_hand  +uom
       +supplier  +manufacturer_lot  +received_at
@@ -454,7 +454,7 @@ classDiagram
     class Deviation {
       +id  +dev_no  +batch_id
       +source_key  +severity MINOR|MAJOR|CRITICAL
-      +status OPEN|INVESTIGATING|PENDING_APPROVAL|CLOSED
+      +status OPEN|UNDER_INVESTIGATION|PENDING_APPROVAL|CLOSED
       +refs  +assignee_id
       +root_cause  +impact_assessment
       +hold_requested  +hold_release_requested
@@ -596,7 +596,7 @@ classDiagram
 | P-16 | 업무 이벤트·차단 감사가 생기면 → 검토 예외 목록에 반영한다 | 모든 업무 이벤트 + 감사 `*.BLOCKED` | RV 읽기 모델 | INV-RV-2 |
 
 정책 실패 처리(공통): 구독 처리 실패는 재시도 후 dead-letter + 운영 경고. 정책은 상대 애그리거트의 불변식을 우회하지 않는다(예: P-15는 UNDER_REVIEW가 아니면 실패).
-알려진 시간 창: 정책은 비동기라 RV 결정과 새 일탈 생성 사이에 짧은 창이 있다. RV는 결정 tx에서 DV를 직접 조회해(INV-RV-7) 커밋된 일탈은 모두 막는다. 결정 직후 생성된 일탈은 출하 후 일탈로 남고, 리콜 판단은 MVP 범위 밖이다(D04에서 RELEASED 배치의 보류 요청 처리 확정).
+알려진 시간 창: 정책은 비동기라 RV 결정과 새 일탈 생성 사이에 짧은 창이 있다. RV는 결정 tx에서 DV를 직접 조회해(INV-RV-7) 커밋된 일탈은 모두 막는다. 결정 직후 생성된 일탈은 출하 후 일탈로 남는다. D04 결정 4: 종결 배치에 온 보류 요청도 BT가 받아 기록하고 `post_decision_hold` 경고를 표시한다(리콜 판단은 MVP 범위 밖, `06-state-machines.md` §1-2).
 
 ---
 
@@ -621,7 +621,7 @@ BT 앱 서비스 `StartStep`은 한 tx 안에서 아래를 **모두 평가**하�
 | 검사 | 제공 | 오류 코드 | 적용 |
 |---|---|---|---|
 | 상태 IN_PROGRESS, 보류 아님 | BT | `BT_INVALID_STEP_STATE`, `BT_BATCH_ON_HOLD` | 전체 |
-| 필수 기록(params·수율) 입력 | BT | `BT_REQUIRED_RECORD_MISSING` | 전체 |
+| 필수 기록(params·수율) 입력 | BT | `BT_RECORDS_INCOMPLETE` | 전체 |
 | 칭량 완료 | DP `DispenseStatus.IsComplete` | `DP_DISPENSE_INCOMPLETE` | 칭량 단계 |
 | 포장재 LOT 적합 | MT `LotEligibility.Check` | `MT_LOT_NOT_ELIGIBLE` | 포장 |
 | PERFORMED(+VERIFIED) 서명 | SG `Sign` | `SG_*` | 전체(확인 필요 단계는 2인) |

@@ -106,6 +106,7 @@ flowchart LR
 | `RecipeVersionMadeEffective` | RC | — (BT는 조회 포트 사용) | recipe_id, version_id, product_code | T-RC02 |
 | `BatchCreated` | BT | DP(칭량 지시 생성), GN, RV | batch_id, batch_no, recipe_version_id, product_code, planned_qty | T-BT01 |
 | `BatchIssued` ✎ | BT | RV | batch_id, issued_by | T-BT01 |
+| `BatchCancelled` 🆕 | BT | DP(칭량 지시 CANCELLED), RV | batch_id, reason | T-BT01 (D04) |
 | `StepStarted` | BT | HT(시계 정지), GN, RV (EQ IN_USE는 착수 tx의 예약으로 이미 반영) | batch_id, step_id, step_code, equipment_id, at | T-BT02 |
 | `StepCompleted` | BT | HT(시계 시작), EQ(DIRTY + 예약 해제), GN(중간 제품), RV | batch_id, step_id, step_code, at, yield | T-BT02 |
 | `ProcessParameterExcursion` 🆕 | BT | DV(일탈 MINOR), RV | batch_id, step_id, param_code, value, range | T-BT02 |
@@ -118,6 +119,7 @@ flowchart LR
 | `MaterialConsumed` | DP | MT(수량 차감), GN | lot_id, qty, uom, batch_id, dispense_record_id | T-DP01 |
 | `HoldTimeWarning` / `HoldTimeExceeded` | HT | DV(Exceeded → 일탈), RV, SSE | batch_id, clock_id, from_step, to_step, deadline | T-HT01 |
 | `HoldTimeExceptionApproved` | HT | RV | batch_id, clock_id, deviation_id, signature_id | T-HT01 |
+| `DirtyHoldExceeded` 🆕 | EQ | RV(검토 예외 `DIRTY_HOLD_EXCEEDED`) | equipment_id, last_batch_id, dirty_since | T-EQ01 (D04) |
 | `IpcResultRecorded` | QC | RV | batch_id, step_id, test_code, value, verdict | T-QC01 |
 | `IpcExcursionDetected` | QC | DV(일탈 MAJOR) | batch_id, step_id, test_code, consecutive_count, result_ids | T-QC01 |
 | `DeviationRaised` | DV | RV | deviation_id, batch_id, severity, source_key | T-DV01 |

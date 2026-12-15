@@ -53,7 +53,7 @@ batch.batch_event(seq bigserial pk, batch_id, event_type, payload jsonb, occurre
 | 메서드 | 경로 | 역할 | 성공 | 실패 코드 |
 |---|---|---|---|---|
 | POST | `/api/v1/batch/batches` {productCode, plannedQty} | ADMIN | 201 {id, batchNo} | `BT_NO_EFFECTIVE_RECIPE`, `BT_INVALID_QTY` |
-| POST | `/api/v1/batch/batches/{id}/release-to-floor` | ADMIN | 200 | `BT_INVALID_STATE` |
+| POST | `/api/v1/batch/batches/{id}/issue` | ADMIN | 200 | `BT_INVALID_STATE` |
 | POST | `/api/v1/batch/batches/{id}/cancel` {reason} | ADMIN | 200 | `BT_INVALID_STATE` |
 | GET | `/api/v1/batch/batches?state=&product=` | 로그인 | 200 | |
 | GET | `/api/v1/batch/batches/{id}` | 로그인 | 200 배치+단계+스냅샷 요약 | |

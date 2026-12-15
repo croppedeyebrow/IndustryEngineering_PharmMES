@@ -13,7 +13,7 @@
 설비·실·저울의 청소 상태와 유효기간을 기록하고(수행 + 확인), 저울 일상 점검을 기록한다. **"이 설비/저울을 지금 쓸 수 있는가"** 조회 포트를 제공한다.
 
 ## 2. 도메인 규칙
-- 청소 상태: `DIRTY → CLEAN`(청소 기록, 수행자+확인자) → `IN_USE`(배치 단계 착수 시, T-EQ02) → `DIRTY`(단계 완료 시)
+- 청소 상태: `DIRTY → CLEAN`(청소 기록, 수행자+확인자) → `IN_USE`(배치 단계 착수 시, T-EQ02) → `DIRTY`(단계 완료 시). 정비 상태 `ACTIVE ↔ OUT_OF_SERVICE`는 별도 축 — `IN_USE` 중 정비 전환 금지(`EQ_INVALID_STATE`), **정비 복귀 시 DIRTY 강제**. 실(room)의 저장 상태는 CLEAN·DIRTY, IN_USE는 소속 설비로 계산 표시. DEHT 초과는 스케줄러가 1회 플래그 + `DirtyHoldExceeded` 발행 (D04, `docs/design/06-state-machines.md` §6)
 - INV-EQ-1: 사용 가능 = `CLEAN` ∧ `now < clean_expires_at` ∧ 설비 상태 `ACTIVE`(정비중 아님). 사유: `EQ_NOT_CLEAN`, `EQ_CLEAN_EXPIRED`, `EQ_OUT_OF_SERVICE`.
 - INV-EQ-2: 청소 유효기간(CEHT, Clean Equipment Hold Time)·미청소 허용시간(DEHT, Dirty Equipment Hold Time)은 설비 등급(class)별 설정값. `clean_expires_at = cleaned_at + CEHT`. (D03 수정: 이전 문구의 DEHT/CHT 혼동 정정)
 - INV-EQ-3: `DIRTY` 상태로 DEHT 초과 → 경고 플래그(`DIRTY_HOLD_EXCEEDED`) — 이후 청소해도 기록에 남음(검토 예외 후보).

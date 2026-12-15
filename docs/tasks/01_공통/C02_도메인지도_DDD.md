@@ -81,6 +81,7 @@ flowchart LR
 | RecipeVersionApproved / RecipeVersionMadeEffective | RC | (RV 표시) | recipe_id, version, signature_id |
 | BatchCreated | BT | DP, GN, RV | batch_id, batch_no, recipe_version_id, product_code |
 | BatchIssued | BT | RV | batch_id, issued_by |
+| BatchCancelled | BT | DP, RV | batch_id, reason |
 | StepStarted | BT | HT, GN, RV | batch_id, step_id, step_code, equipment_id, at |
 | StepCompleted | BT | HT, EQ, GN, RV | batch_id, step_id, step_code, at, yield |
 | ProcessParameterExcursion | BT | DV, RV | batch_id, step_id, param_code, value |
@@ -93,6 +94,7 @@ flowchart LR
 | DispenseCompleted | DP | RV | batch_id, step_id |
 | HoldTimeWarning / HoldTimeExceeded | HT | DV(Exceeded), RV, (SSE) | batch_id, clock_id, deadline |
 | HoldTimeExceptionApproved | HT | RV | batch_id, clock_id, deviation_id, signature_id |
+| DirtyHoldExceeded | EQ | RV | equipment_id, last_batch_id |
 | IpcResultRecorded | QC | RV | batch_id, test_code, value, verdict |
 | IpcExcursionDetected | QC | DV | batch_id, test_code, consecutive_count, result_ids |
 | DeviationRaised / DeviationInvestigationStarted / DeviationClosed | DV | RV | deviation_id, batch_id, severity |
