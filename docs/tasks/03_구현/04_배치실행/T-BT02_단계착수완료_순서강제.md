@@ -68,9 +68,10 @@ batch.step_record(id, step_id references batch.step, param_code, value numeric, 
 
 ## 8. 시험
 - 단위: 상태 표, `SequenceGate` 경계, 게이트 실패 사유 누적
-- 통합/API: `TestBT_REQ003_StartOutOfSequence_Blocked_Audited`(시나리오 ④), `TestBT_REQ007_OnHoldBlocksStartAndComplete`, `TestBT_CompleteLastStep_BatchCompleted`, `TestBT_ParamOutOfRange_EmitsExcursionEvent`
+- 통합/API: `TestBT_REQ003_StartOutOfSequence_Blocked_Audited`(시나리오 ④), `TestBT_REQ007_OnHoldBlocksStartAndComplete`, `TestBT_CompleteLastStep_BatchCompleted`, `TestBT_REQ010_ParamOutOfRange_EmitsExcursionEvent`
 - 시나리오: `tests/scenarios/s04_skip_step_test.go`
 - 화면: 비활성 버튼, BlockedDialog 다중 사유
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestBT_REQ004_StartGates_AllReasonsReturnedInOrder`, `TestBT_REQ009_StepRecordsServerTimeActorEquipment`, `TestBT_REQ012_YieldRecordedWithTheoretical`
 
 ## 9. 완료 조건
 - [ ] 시나리오 ④ 통과: 상태 불변 + 409 + 감사 BLOCKED

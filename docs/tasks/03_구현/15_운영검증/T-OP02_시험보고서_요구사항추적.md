@@ -13,8 +13,8 @@
 "이 MES가 요구사항을 만족한다"를 **추적 가능한 증거**로 묶는다. GMP IT(CSV) 직무에서 보는 형식(요구사항 → 시험 → 결과)을 간소하게 흉내 낸다.
 
 ## 2. 해야 할 일
-1. `scripts/traceability.go`: `go test -json` 결과에서 `Test<CTX>_REQ<NNN>_...` 이름을 파싱 → `docs/traceability.md` 자동 생성 (REQ ID | 요구사항 | 시험 | 결과 | 마지막 실행)
-2. 요구사항 중 시험이 없는 것 = 0 이 되도록 보완(시험 불가 항목은 "검사" 또는 "시연"으로 검증 방법 명시)
+1. `scripts/traceability.go`: `go test -json` 결과에서 `Test<CTX>_REQ<NNN>_...`·`Test<CTX>_REQ<CTX><NNN>_...`·`Test<CTX>_NFR<분류><NNN>_...` 이름을 파싱(정규식은 `docs/design/09-test-plan.md` §6) → `docs/traceability.md` 자동 생성 (REQ ID | 요구사항 | 시험 | 결과 | 마지막 실행)
+2. 요구사항 중 시험이 없는 것 = 0 이 되도록 보완(시험 불가 항목은 "검사" 또는 "시연"으로 검증 방법 명시) — 배정표 `docs/design/09-test-plan.md` §7의 모든 행이 "통과" 또는 "기록 있음"이 아니면 실패(D07 품질 관문)
 3. `pwsh scripts/task.ps1 e2e`: 깨끗한 DB → 시드 → 시나리오 ①~⑦ → 보조 검증(동시성 1,000, 복구, 추적, 검토 지표) 순서 실행, 결과 JSON
 4. `docs/test-report/v0.1.0.md` 작성:
    - 범위·환경(OS, Docker, Go/Node 버전, CPU/메모리)

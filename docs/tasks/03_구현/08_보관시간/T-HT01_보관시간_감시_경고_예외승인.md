@@ -65,6 +65,7 @@ holdtime.hold_clock(id, batch_id, rule_key, from_step_code, to_step_code,
 - 통합(FakeClock): `TestHT_REQ001_ClockStartsOnStepCompleted_Idempotent`, `TestHT_REQ002_WarningEmittedOnce`, `TestHT_REQ003_ExceededBlocksStart`, `TestHT_ExceptionRequiresQASignatureAndDeviation`, `TestHT_Ticker_TwoInstances_EmitOnce`
 - 시나리오: `tests/scenarios/s02_hold_time_test.go` — 과립 완료 → 시간 이동(경고) → 시간 이동(초과) → 착수 차단 → (T-DV01 이후) 일탈 생성 확인 → QA 예외 승인 → 착수 성공. DV 미구현 단계에서는 일탈 부분을 `t.Skip("T-DV01")`
 - 화면: 카운트다운 색 전환, 서버 시차 보정
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): 실패 주입 F4 `before_commit:HoldTimeScheduler` — 재시작 후 `HoldTimeExceeded` 정확히 1건(09 §3-2)
 
 ## 9. 완료 조건
 - [ ] 시나리오 ② (일탈 부분 제외) 통과, T-DV01 후 전체 통과

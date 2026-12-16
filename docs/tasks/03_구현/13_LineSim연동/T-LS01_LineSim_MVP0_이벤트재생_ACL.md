@@ -59,6 +59,7 @@ linesim.received_event(event_id text pk, source text, event_type text, payload j
 - 통합: `TestLS_REQ001_ReplayNormalRun_StepsAndIpcRecorded`, `TestLS_DuplicateEvent_Ignored`, `TestLS_DomainBlock_LoggedAndContinues`
 - 시나리오: `ipc_excursion.jsonl` 재생 → 시나리오 ③과 같은 결과(일탈 1, 보류)
 - 화면: 출처 배지
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestLS_REQ002_RawPayloadStored_ResultRecorded`
 
 ## 9. 완료 조건
 - [ ] 재생기로 시나리오 ③ 재현

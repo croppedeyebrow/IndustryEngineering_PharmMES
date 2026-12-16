@@ -259,12 +259,14 @@ PharmMES는 경구용 고형제(습식 과립 필름코팅정) 공장의 **배�
 
 ## 8. 시험 이름 규칙 (추적표 자동 생성용)
 
-- 기능: `Test<CTX>_REQ<NNN>_<설명>` — 예 `TestBT_REQ003_StartStep_RejectsOutOfSequence` (D07 §4)
-- **비기능(추가 제안)**: `Test<CTX>_NFR<분류><NNN>_<설명>` — 예 `TestAU_NFRSEC003_AppRoleCannotUpdateAudit`
-- `<CTX>`는 시험이 있는 패키지의 컨텍스트 코드(요구사항 ID의 CTX와 다를 수 있음 — 예: REQ-BT-004를 EQ 패키지에서 시험하면 `TestEQ_…`). 추적 스크립트는 **이름의 REQ/NFR 부분 + 패키지 경로**로 요구사항 ID를 복원한다.
+- 자기 컨텍스트 요구사항: `Test<CTX>_REQ<NNN>_<설명>` — 예 `TestBT_REQ003_StartStep_RejectsOutOfSequence`
+- 다른 컨텍스트 요구사항: `Test<CTX>_REQ<다른CTX><NNN>_<설명>` — 예 `TestEQ_REQDP004_ScaleWithoutTodayCheck_NotReady`
+- 비기능: `Test<CTX>_NFR<분류><NNN>_<설명>` — 예 `TestAU_NFRSEC003_AppRolePrivilegesRevoked`
+- `<CTX>`는 시험이 있는 패키지의 컨텍스트 코드(또는 운영 시험 `OP`). 추적 스크립트는 **이름만으로** 요구사항 ID를 복원한다 — `REQ` 뒤에 컨텍스트가 없으면 앞의 `<CTX>`를 쓴다.
+- 요구사항을 증명하지 않는 보조 시험은 `Test<CTX>_<설명>`(ID 없음), 시나리오는 `TestSC<NN>_<설명>`.
 - 검증 방법이 `I`·`D`·`A`뿐인 요구사항은 시험 대신 `docs/test-report/`의 검사·시연·분석 기록으로 추적한다.
 
-> D07 §4·T-OP02 §2-1에는 아직 NFR 형식이 없다 → **범위 밖 변경 제안**: 두 문서에 위 NFR 규칙을 추가.
+> D07에서 확정(`docs/design/09-test-plan.md` §6, 추출 정규식 포함). 요구사항별 배정은 같은 문서 §7.
 
 ---
 

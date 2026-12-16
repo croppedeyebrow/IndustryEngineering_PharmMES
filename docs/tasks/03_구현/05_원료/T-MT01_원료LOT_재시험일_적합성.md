@@ -70,6 +70,7 @@ material.lot_transaction(id, lot_id, kind check in ('RECEIPT','CONSUMPTION'), qt
 - 단위: 적합성 판정 표(사유 조합 전부), FEFO 정렬
 - 통합: `TestMT_REQ002_RetestPassed_NotUsable`(FakeClock), `TestMT_ConsumedEvent_Idempotent`, `TestMT_ConsumeBelowZero_DeadLetters`
 - 화면: D-day 배지, 판정 흐름
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestMT_REQ001_LotStateTransitions`, `TestMT_REQ003_ReceiptRequiresMandatoryFields`, `TestMT_REQ004_PackagingLotSameEligibilityRules`
 
 ## 9. 완료 조건
 - [ ] 시드의 시나리오용 LOT 4종이 기대 사유로 판정됨

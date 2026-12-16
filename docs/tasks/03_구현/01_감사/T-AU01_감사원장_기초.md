@@ -74,6 +74,7 @@ audit.chain_head(id smallint pk check (id = 1), last_seq bigint, last_hash bytea
 - 통합: `TestAU_REQ001_RecordInSameTx_RollbackLeavesNothing`, `TestAU_REQ002_UpdateRejectedByTrigger`, `TestAU_REQ004_BlockedRecordedAfterRollback`
 - 동시성: `TestAU_ConcurrentWrites_SeqGapless_ChainValid` (goroutine 200개)
 - 화면: diff 렌더, 필터 쿼리 생성
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestAU_REQ005_EntityHistory_ChronologicalWithActors`. 감사 동시 쓰기 200: seq 빈틈 0·체인 통과 필수, 처리량 ≥ 500건/초(미달 시 ADR-004 재검토)
 
 ## 9. 완료 조건
 - [ ] 위 시험 통과

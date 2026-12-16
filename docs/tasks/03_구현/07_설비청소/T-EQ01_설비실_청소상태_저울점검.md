@@ -61,8 +61,9 @@ D05의 `equipment.equipment`, `room`, `cleaning_log`, `scale_check` + `equipment
 
 ## 8. 시험
 - 단위: readiness 판정 표, 저울 점검 허용 범위 경계
-- 통합: `TestEQ_REQ001_CleanExpiresAfterCEHT`(FakeClock), `TestEQ_SamePersonVerifyBlocked`, `TestEQ_REQ_DP004_ScaleWithoutTodayCheck_NotReady`
+- 통합: `TestEQ_REQ001_CleanExpiresAfterCEHT`(FakeClock), `TestEQ_SamePersonVerifyBlocked`, `TestEQ_REQDP004_ScaleWithoutTodayCheck_NotReady`
 - 화면: 남은 시간 표시, 2인 서명 흐름
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestEQ_REQ005_UsageCleaningCheckHistoryChronological`
 
 ## 9. 완료 조건
 - [ ] 시드의 만료 혼합기·미점검 저울이 기대 사유로 판정

@@ -59,6 +59,7 @@ D05의 `review.batch_review`, `review.review_item` + `review.record_counter(batc
 - 통합: `TestRV_REQ001_OnlyExceptionsListed`(정상 배치 = 예외 0, 시나리오 ③ 배치 = 일탈 + 관련 IPC FAIL 3), `TestRV_ProjectorIdempotent`, `TestRV_RebuildEqualsIncremental`, `TestRV_BlockedAttemptsIncluded`, `TestRV_SignatureTamper_AppearsAsException`
 - 시나리오: s03 완성(검토 화면에 일탈만), 지표 계산 확인
 - 화면: 요약 수치, 접기/펼치기, 확인 처리
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestRV_REQ004_CorrectionsListedAsExceptions`, `TestRV_REQ005_RecordPrintMarksCorrectedItems`, `TestRV_REQ006_ReductionRateComputed`(+ `docs/test-report/review-metrics.md`)
 
 ## 9. 완료 조건
 - [ ] 시나리오 ③ 전체 통과

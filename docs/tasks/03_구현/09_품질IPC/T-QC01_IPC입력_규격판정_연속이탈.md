@@ -57,8 +57,9 @@ quality.ipc_result(id, series_id, sample_no, values numeric[], value numeric, ve
 
 ## 8. 시험
 - 단위: 판정 경계, 연속 카운트(FAIL FAIL PASS FAIL FAIL FAIL → 1회 발행), 구간 중복 발행 없음
-- 통합: `TestQC_REQ001_VerdictUsesSnapshotSpec`, `TestQC_REQ002_ThreeConsecutiveFails_EmitsOnce`, `TestQC_ConcurrentInputs_ConsistentCount`, `TestQC_CorrectionKeepsOriginal`
+- 통합: `TestQC_REQ001_VerdictUsesSnapshotSpec`, `TestQC_REQ002_ThreeConsecutiveFails_EmitsOnce`, `TestQC_ConcurrentInputs_ConsistentCount`, `TestQC_NFRDI003_CorrectionKeepsOriginal`
 - 화면: 카운터, 관리도 렌더
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestQC_REQ003_MeasurementMetadataAndPhysicalRange`
 
 ## 9. 완료 조건
 - [ ] 연속 이탈 이벤트가 구간당 정확히 1회

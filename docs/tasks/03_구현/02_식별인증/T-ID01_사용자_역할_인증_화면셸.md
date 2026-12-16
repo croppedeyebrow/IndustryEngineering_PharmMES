@@ -67,9 +67,10 @@ identity.session(id bytea pk, user_id uuid, created_at, last_seen_at, expires_at
 - 단위: 잠금 규칙 표 시험, 비활성 사용자 로그인 거부
 - 통합/API: `TestID_REQ002_LocksAfterFiveFailures`, `TestID_REQ001_RoleGuard_Returns403`, `TestID_REQ003_ReauthFailure_CountsTowardLock`, 로그인·로그아웃 감사 기록
 - 화면: 역할별 메뉴 노출, 가드 리다이렉트
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestID_REQAU006_UserRoleChanges_Audited`, `TestID_REQ004_LoginIdNeverReused_UserNotDeletable`(+ `inspection-accounts.md`), `TestID_REQ005_ForbiddenCommand_BlockedAudited`
 
 ## 9. 완료 조건
-- [ ] 모든 `/api/v1/*`(로그인 제외)가 인증 없으면 401 — 라우트 목록 전수 시험(`TestID_AllRoutesRequireAuth`)
+- [ ] 모든 `/api/v1/*`(로그인 제외)가 인증 없으면 401 — 라우트 목록 전수 시험(`TestID_NFRSEC001_AllRoutesRequireAuth`)
 - [ ] 역할 변경·비활성화에 사유 필수, 감사 기록
 - [ ] 비밀번호·세션 ID가 로그·감사에 남지 않음
 

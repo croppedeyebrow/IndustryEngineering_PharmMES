@@ -8,7 +8,7 @@
 | 상태 | 비어 있음 — 구현 시작 전 |
 
 > 열 정의는 D02(`REQ ID | 작업 | 시험 이름 | 결과`)와 T-OP02(`REQ ID | 요구사항 | 시험 | 결과 | 마지막 실행`)를 합쳤다.
-> 시험 이름 규칙: 기능 `Test<CTX>_REQ<NNN>_…`, 비기능 `Test<CTX>_NFR<분류><NNN>_…` (SRS §8).
+> 시험 이름 규칙: 기능 `Test<CTX>_REQ<NNN>_…`(다른 컨텍스트는 `REQ<CTX><NNN>`), 비기능 `Test<CTX>_NFR<분류><NNN>_…` (SRS §8, `docs/design/09-test-plan.md` §6). 요구사항별 배정은 09 §7.
 > 검증 방법이 `I`·`D`·`A`뿐인 요구사항은 "시험 이름" 칸에 `docs/test-report/` 기록 경로를 적는다.
 
 | REQ ID | 요구사항 | 작업 | 시험 이름 | 결과 | 마지막 실행 |

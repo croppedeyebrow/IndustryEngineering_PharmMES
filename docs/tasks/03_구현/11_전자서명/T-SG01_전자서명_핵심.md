@@ -64,8 +64,9 @@ signature.signature(id uuid pk, signer_id uuid not null, signer_name text not nu
 
 ## 8. 시험
 - 단위: 의미별 역할 규칙 표
-- 통합: `TestSG_REQ001_SignatureBoundToTargetHash`, `TestSG_Verify_DetectsChangedTarget`, `TestSG_REQ003_WrongPassword_NoSignature_AuditBlocked`, append-only
+- 통합: `TestSG_REQ001_SignatureBoundToTargetHash`, `TestSG_REQ004_Verify_DetectsChangedTarget`, `TestSG_REQID003_WrongPassword_NoSignature_AuditBlocked`, append-only
 - 화면: 모달 필수 입력 검증, 배지 표시
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestSG_NFRSEC002_AdminOnlyUserCannotSign`
 
 ## 9. 완료 조건
 - [ ] 서명 tx가 롤백되면 서명 행도 없음

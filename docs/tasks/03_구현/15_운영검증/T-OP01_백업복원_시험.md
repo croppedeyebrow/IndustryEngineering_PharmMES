@@ -38,6 +38,7 @@
 ## 5. 시험
 - CI 워크플로(수동 트리거): 시드 + 시나리오 실행 → 백업 → 복원 → 검증
 - 음성 시험: 백업 파일 1바이트 변조 → 복원 실패 또는 검증 실패를 확인
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestOP_NFRREL001_RestoreVerifiesChainAndCounts`(+ `backup-restore.md`), 검사 기록 `docs/test-report/inspection-no-delete.md`(NFR-REL-002)
 
 ## 6. 완료 조건
 - [ ] 검증 1~5 모두 통과, 결과 보고서

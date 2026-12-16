@@ -56,6 +56,7 @@ REVOKE UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA audit FROM mes_app;
 - 통합: `TestAU_REQ002_AppRoleCannotUpdate`(mes_app 커넥션으로 UPDATE → 권한 오류), `TestAU_REQ003_SuperuserTamper_DetectedAtExactSeq`, `TestAU_RecomputedChain_DetectedByExternalCheckpoint`
 - 시나리오: `tests/scenarios/s07_audit_tamper_test.go` — 시나리오 ① 실행 → 관리자 커넥션으로 트리거 끄고 한 행 수정 → 검증 → 정확한 seq 보고
 - 성능: 10만 행 검증 시간 기록
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestAU_NFRSEC003_AppRolePrivilegesRevoked` + 검사 기록 `docs/test-report/inspection-db-privileges.md`·`inspection-audit-api.md`
 
 ## 9. 완료 조건
 - [ ] 시나리오 ⑦ 통과

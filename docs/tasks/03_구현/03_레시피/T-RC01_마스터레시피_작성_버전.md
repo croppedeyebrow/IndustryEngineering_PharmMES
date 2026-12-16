@@ -61,6 +61,7 @@ D05의 `recipe.*` 테이블: `master_recipe`, `recipe_version`, `recipe_step`, `
 - 단위: INV-RC-1~5 각각, 파라미터 스키마 검증
 - 통합: `TestRC_REQ002_OnlyDraftEditable`, `TestRC_ConcurrentVersionCreate_OneWins`, 수정 시 감사 before/after
 - 화면: 단계 순서 변경 후 저장 페이로드, 서버 오류 필드 매핑
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestRC_REQ001_VersionStructureValidated`, `TestRC_REQ004_HoldRuleLimitsAndWarnThresholdValidated`
 
 ## 9. 완료 조건
 - [ ] 시드 2개 제품 v1 DRAFT가 모든 불변식 통과

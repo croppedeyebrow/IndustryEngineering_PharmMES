@@ -61,6 +61,7 @@ D05의 `dispensing.dispense_order`(unique(batch_id, material_code, step_id)), `d
 - 통합: `TestDP_REQ001_ExpiredRetestLot_Blocked_WithAlternatives`, `TestDP_REQ002_OutOfTolerance_CannotConfirm`, `TestDP_REQ003_Manual_RequiresReasonAndVerifier`, `TestDP_REQ004_UncheckedScale_Blocked`, `TestDP_OnBatchCreated_Idempotent`, `TestDP_DispenseIncomplete_BlocksStepComplete`
 - 시나리오: `tests/scenarios/s01_expired_excipient_test.go` — 통과 기준은 C05 ①
 - 화면: 부적합 경고 + 대체 LOT 표시, 확정 버튼 활성 조건
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestDP_REQ005_ConfirmCreatesLabelData`
 
 ## 9. 완료 조건
 - [ ] 시나리오 ① 통과 (칭량 기록 0건, 사유 `RETEST_DATE_PASSED`, 대체 후보, 감사 BLOCKED 1건)

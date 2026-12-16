@@ -57,6 +57,7 @@ genealogy.link(id, from_node, to_node, qty, uom, source_event_id, created_at,
 - 통합: `TestGN_REQ001_ForwardFromMaterialLot`, `TestGN_REQ002_BackwardFromPackagingLot`, `TestGN_EventsIdempotent`, `TestGN_ForwardBackwardConsistency_Property`(시드 배치 여러 개에서 모든 쌍 검증)
 - 성능: 배치 200개 합성 계보에서 추적 p95 기록
 - 화면: 트리 렌더, 요약 수치
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestBT_REQ011_PackagingComplete_AssignsLotNoAndRecordsMaterials`
 
 ## 9. 완료 조건
 - [ ] 데모 배치 2개 완료 후 시드 부형제 LOT으로 정방향 → 두 배치의 포장 LOT 모두 표시

@@ -57,6 +57,7 @@
 - 통합: `TestEQ_REQ002_ExpiredEquipment_BlocksStart`, `TestEQ_WrongClass_Blocked`, `TestEQ_TwoBatchesSameEquipment_OneWins`(동시), `TestEQ_StepEvents_TransitionInUseDirty_Idempotent`, `TestEQ_REQ003_PackagingWithoutClearance_Blocked`
 - 시나리오: `tests/scenarios/s05_expired_equipment_test.go` — 차단 → 청소 기록 → 착수 성공
 - 화면: 스캔 미리 확인, 체크리스트 미완료 시 서명 버튼 비활성
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestEQ_REQ004_DirtyHoldExceeded_FlaggedOnceAndEmitted`
 
 ## 9. 완료 조건
 - [ ] 시나리오 ⑤ 통과
