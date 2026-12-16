@@ -9,7 +9,6 @@ $checks = [ordered]@{
   "node"           = { node --version }
   "npm"            = { npm --version }
   "docker"         = { docker version --format '{{.Server.Version}}' }
-  "make"           = { (make --version)[0] }
   "golangci-lint"  = { golangci-lint --version }
   "migrate"        = { migrate -version 2>&1 }
 }

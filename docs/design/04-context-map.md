@@ -174,7 +174,7 @@ flowchart LR
 | # | 쟁점 | 결정 | 이유 | 영향 작업 |
 |---|---|---|---|---|
 | 1 | 포장재 소비 기록 주체 | **BT** — 포장 단계 완료 기록에서 포장재 LOT 스캔·개수 → `PackagingMaterialConsumed` | 포장재는 개수 단위, 칭량과 성격이 다름. 수량 대조(REQ-BT-011)와 한곳에 | T-GN01, T-MT01 |
-| 2 | 설비 동시 사용 방지 | **BT 착수 tx 안에서 EQ `EquipmentReservation.Reserve`(호출자 tx) 동기 호출**, 조건부 UPDATE로 한 설비 한 단계만 | INV-EQ-9를 사후 탐지가 아니라 예방. 같은 tx라 보상 로직 불필요(T-EQ02 권장안 B와 동일) | T-EQ02, T-BT02 |
+| 2 | 설비 동시 사용 방지 | **BT 착수 tx 안에서 EQ `EquipmentReservation.Reserve`(호출자 tx) 동기 호출**, 조건부 UPDATE로 한 설비 한 단계만 | INV-EQ-9를 사후 탐지가 아니라 예방. 같은 tx라 보상 로직 불필요(T-EQ02 권장안 B와 동일). **ADR-008** | T-EQ02, T-BT02 |
 | 3 | RV → BT 상태 변경 | **이벤트 + BT 정책** (`ReviewStarted`, `BatchReleased/Rejected`) | DV → BT 보류와 같은 방식으로 통일. 결정 시점 정합성은 RV가 BT·DV 조회 포트로 확인 | T-RV01, T-RV02 |
 | 4 | 서명 의미 수 | **3종 유지**(`PERFORMED`·`VERIFIED`·`APPROVED`). RV 예외 "확인함"은 감사 기록 | C02·용어집·SRS와 일치, 규칙 단순 | T-SG01, T-RV01 |
 | 5 | 레시피 애그리거트 크기 | **`MasterRecipe` 루트가 `RecipeVersion`을 포함** | INV-RC-9(EFFECTIVE 1개, 이전 버전 SUPERSEDED)를 한 애그리거트 한 tx로 | T-RC01, T-RC02 |
@@ -183,4 +183,4 @@ flowchart LR
 | 8 | 포장재 LOT 소유(D01 G2) | **MT** — `MaterialLot` 유형 `PACKAGING` | 같은 상태·적합성 규칙 재사용, T-MT01 시드와 일치 | T-MT01 |
 | 9 | IPC 다중 측정 판정(T-QC01 미결) | **MVP: 샘플 평균 1값 판정, 개별값 저장** | 작업 문서 제안 그대로 확정 | T-QC01 |
 | 10 | 병렬 단계(T-BT03 미결) | **MVP 없음** — 배치당 IN_PROGRESS 단계 1개 | 순서 불변식 INV-BT-6이 단계를 직선으로 강제, 공정 흐름(01)도 직선 | T-BT03 |
-| 11 | 다른 컨텍스트 기준 코드(원료 코드·설비 등급) — D05 | **RC에 사본 + 동기화 이벤트**, 재동기화용 ListAll 조회 포트 | 레시피 작성 시 MT·EQ 동기 호출 없음(사용자 결정). 제품 코드는 스냅샷으로 전달 | T-RC01, T-MT01, T-EQ01 |
+| 11 | 다른 컨텍스트 기준 코드(원료 코드·설비 등급) — D05 | **RC에 사본 + 동기화 이벤트**, 재동기화용 ListAll 조회 포트 | 레시피 작성 시 MT·EQ 동기 호출 없음(사용자 결정). 제품 코드는 스냅샷으로 전달. **ADR-009** | T-RC01, T-MT01, T-EQ01 |

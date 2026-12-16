@@ -68,16 +68,18 @@ P01_PharmMES 문서 모음/
 - 감사(AU)는 기획서상 7주차지만, **모든 명령이 처음부터 감사 기록을 남기도록** 2주차에 기초(AU01)를 먼저 깐다. 7주차에는 위조 탐지·DB 권한 강화(AU02)만 한다. (나중에 붙이면 기존 기능 전부를 다시 고쳐야 하기 때문)
 - 1주차 설계 결과(특히 D03 도메인 모델, D04 상태 기계, D05 ERD, D06 ADR)가 이 문서들의 가정과 다르면, **설계 산출물이 우선**이고 해당 작업 문서를 고친 뒤 진행한다.
 
-## 5. 이 문서들이 가정하고 있는 것 (D06 ADR에서 확정)
+## 5. 이 문서들이 가정하고 있는 것 (D06 ADR에서 확정 ✅)
+
+> 2026-12-16 D06에서 아래 가정을 모두 채택. 가정과 달라진 점: 작업 실행은 make가 아니라 `pwsh scripts/task.ps1`(ADR-006), 감사 체인 직렬화는 `audit.chain_head` 행 잠금(ADR-004). 추가 ADR: 008 설비 예약(호출자 tx), 009 기준 코드 사본.
 
 | 항목 | 가정 | 확정 문서 |
 |---|---|---|
-| 백엔드 | Go, 표준 `net/http` + 라우터(chi 후보), `pgx` 직접 SQL (ORM 사용 안 함) | ADR-001, ADR-002 |
-| 구조 | 모듈형 모놀리스 + 컨텍스트별 헥사고날, 타 컨텍스트 공개면은 `contract/`만, archtest로 강제 | S01, ADR-001 |
-| DB | PostgreSQL 16, 컨텍스트별 스키마 분리 | ADR-002 |
-| 이벤트 | 같은 트랜잭션 안의 outbox 테이블 + 프로세스 내 디스패처 | ADR-003 |
-| 감사 | 추가만 가능한 테이블 + 해시 체인, 업무 변경과 같은 트랜잭션 | ADR-004 |
-| 화면 | TypeScript + React + Vite (후보), 도메인별 폴더 | ADR-005 |
-| 실시간 | 서버 → 화면 SSE (보관 시간 카운트다운 등) | ADR-003 |
-| 개발 환경 | Windows 네이티브 + Docker Desktop(PostgreSQL), CI는 GitHub Actions ubuntu | ADR-006 |
+| 백엔드 | Go, 표준 `net/http` + 라우터 chi, `pgx` 직접 SQL (ORM 사용 안 함), golang-migrate, UUID v7 | ADR-001, ADR-002 ✅ |
+| 구조 | 모듈형 모놀리스 + 컨텍스트별 헥사고날, 타 컨텍스트 공개면은 `contract/`만, archtest로 강제 | S01, ADR-001 ✅ |
+| DB | PostgreSQL 16, 컨텍스트별 스키마 분리 | ADR-002 ✅ |
+| 이벤트 | 같은 트랜잭션 안의 outbox 테이블 + 프로세스 내 디스패처 | ADR-003 ✅ |
+| 감사 | 추가만 가능한 테이블 + 해시 체인, 업무 변경과 같은 트랜잭션 | ADR-004 ✅ |
+| 화면 | TypeScript + React + Vite, Vitest·Playwright, 도메인별 폴더 | ADR-005 ✅ |
+| 실시간 | 서버 → 화면 SSE (보관 시간 카운트다운 등) | ADR-003 ✅ |
+| 개발 환경 | Windows 네이티브 + Docker Desktop(PostgreSQL), CI는 GitHub Actions ubuntu, 작업 실행 `pwsh scripts/task.ps1` | ADR-006 ✅ |
 | Git | 기본 브랜치 `master` | C01 |

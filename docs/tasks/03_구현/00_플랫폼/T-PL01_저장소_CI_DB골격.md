@@ -10,7 +10,7 @@
 | 관련 시나리오 | 없음 (모든 시나리오의 바닥) |
 
 ## 1. 목표
-S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `make up && make migrate && make check`가 로컬(Windows)과 CI(ubuntu)에서 모두 초록불이 되는 상태. 이후 모든 작업이 이 위에 컨텍스트 폴더만 추가한다.
+S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `pwsh scripts/task.ps1 up; pwsh scripts/task.ps1 migrate; pwsh scripts/task.ps1 check`가 로컬(Windows)과 CI(ubuntu)에서 모두 초록불이 되는 상태. 이후 모든 작업이 이 위에 컨텍스트 폴더만 추가한다.
 
 ## 2. 도메인 규칙
 해당 없음 — 업무 규칙이 없는 기반 작업. 폴더 구조·경계 검사(archtest)는 **S01에서 완료**된 상태를 전제로 하고, 이 작업은 그 위에 실행 기반을 얹는다. archtest가 CI에서 항상 돌게 연결한다.
@@ -22,10 +22,10 @@ S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `make u
 
 ## 4. DB
 - `docker-compose.yml`: `postgres:16`, 볼륨, 포트 5432, 헬스체크
-- 마이그레이션 도구 설치 (ADR-002 결정, 후보 golang-migrate)
+- 마이그레이션 도구 설치 (golang-migrate — ADR-002)
 - `0001_pl_init.up.sql`: 스키마 15개 생성(`platform, audit, identity, signature, recipe, batch, material, dispensing, equipment, holdtime, quality, deviation, genealogy, linesim, review`), 역할 `mes_app`·`mes_migrator` 생성과 기본 권한
 - `.down.sql` 대칭
-- `db/seed/` 골격: `make seed`가 빈 시드를 실행 (실제 데이터는 각 컨텍스트 작업에서 추가)
+- `db/seed/` 골격: `pwsh scripts/task.ps1 seed`가 빈 시드를 실행 (실제 데이터는 각 컨텍스트 작업에서 추가)
 
 ## 5. 백엔드
 | 파일 | 역할 |
@@ -34,7 +34,7 @@ S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `make u
 | `internal/platform/db/tx.go` | `WithTx(ctx, fn)` 트랜잭션 헬퍼 (모든 명령 서비스가 사용) |
 | `internal/platform/httpx/router.go` | 라우터, 요청 ID, 로깅, 패닉 복구 미들웨어 |
 | `internal/testkit/db.go` | `NewDB(t)` — 템플릿 DB 복제로 시험별 깨끗한 DB |
-| `Makefile` | `up down migrate migrate-down seed check test e2e web-dev` |
+| `scripts/task.ps1` | 대상 `up down migrate migrate-down seed check test e2e demo web-dev` (ADR-006, pwsh 7 — Windows·ubuntu 공통) |
 | `.golangci.yml` | gofmt, govet, errcheck, staticcheck (경계는 archtest가 담당) |
 
 ## 6. API
@@ -55,9 +55,9 @@ S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `make u
 - 화면: 헤더 렌더 시험 1개
 
 ## 9. 완료 조건
-- [ ] Windows(Docker Desktop)에서 `make up migrate check` 통과
+- [ ] Windows(Docker Desktop)에서 `pwsh scripts/task.ps1 up/migrate/check` 통과
 - [ ] GitHub Actions(ubuntu, postgres 서비스 컨테이너)에서 동일 통과
-- [ ] `make migrate-down` 후 다시 `make migrate` 가능
+- [ ] `pwsh scripts/task.ps1 migrate-down` 후 다시 `pwsh scripts/task.ps1 migrate` 가능
 - [ ] `.gitattributes`로 줄바꿈 고정 (`* text=auto eol=lf`, `*.sql eol=lf`)
 - [ ] README에 실행 방법 5줄
 - [ ] 기본 브랜치 `master`, 브랜치 보호(CI 필수)
@@ -69,7 +69,7 @@ S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `make u
 ```
 (C01 §5 공통 머리말)
 작업: T-PL01 저장소·CI·DB 골격.
-S01이 만든 골격 위에 docker-compose, 마이그레이션, Makefile, CI, /healthz·/readyz, testkit.NewDB를 구현해라. 개발 환경은 Windows 네이티브 + Docker Desktop이고 CI는 ubuntu다.
-Makefile 명령이 Windows(Git Bash 또는 make for Windows)와 ubuntu 양쪽에서 동작해야 한다 — 쉘 차이가 나는 부분을 먼저 알려라.
+S01이 만든 골격 위에 docker-compose, 마이그레이션, scripts/task.ps1, CI, /healthz·/readyz, testkit.NewDB를 구현해라. 개발 환경은 Windows 네이티브 + Docker Desktop이고 CI는 ubuntu다.
+scripts/task.ps1 대상이 Windows와 ubuntu(pwsh 7) 양쪽에서 동작해야 한다(ADR-006) — 경로·외부 명령 차이가 나는 부분을 먼저 알려라.
 폴더 구조는 S01 결과를 그대로 쓰고 새 폴더를 만들지 마라. CI 워크플로에 go test(archtest 포함)·web lint/build/test를 모두 넣어라.
 ```

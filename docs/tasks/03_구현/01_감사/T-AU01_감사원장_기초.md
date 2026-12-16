@@ -29,7 +29,7 @@
       RecordBlocked(ctx context.Context, e Entry) error            // 별도 tx
   }
   ```
-- 쓰기 직렬화: `pg_advisory_xact_lock(hashtext('audit_chain'))` 후 마지막 행의 hash를 읽고 새 행 INSERT (ADR-004)
+- 쓰기 직렬화: `SELECT last_seq, last_hash FROM audit.chain_head WHERE id = 1 FOR UPDATE` → 새 행 INSERT → `chain_head` 갱신 (ADR-004 확정 — advisory lock 대신 행 잠금)
 - `canonical_json`: 키 정렬, 공백 없음, 시각 RFC3339Nano UTC — 검증기(T-AU02)가 같은 함수 사용
 - 조회 API는 관리자·QA만
 

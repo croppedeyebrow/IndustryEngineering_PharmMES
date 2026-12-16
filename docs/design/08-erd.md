@@ -17,7 +17,7 @@
 - NULL 열: `N` = NOT NULL, `Y` = NULL 허용
 - `→ ctx.table` = 다른 컨텍스트의 ID를 **값으로만** 저장(FK 없음). `FK` = 같은 스키마 안 외래키
 - 모든 애그리거트 루트: `version int not null default 1` (낙관적 잠금, `WHERE id=$1 AND version=$2`)
-- 기본키 `uuid`(v7, 앱에서 생성 — ADR D06), 시각은 `Clock.Now()`(UTC)가 넣는다(INV-PL-4) — DB `default now()`는 쓰지 않는다
+- 기본키 `uuid`(v7, 앱에서 생성 — ADR-002), 시각은 `Clock.Now()`(UTC)가 넣는다(INV-PL-4) — DB `default now()`는 쓰지 않는다
 
 ### 0-2. D05 결정
 

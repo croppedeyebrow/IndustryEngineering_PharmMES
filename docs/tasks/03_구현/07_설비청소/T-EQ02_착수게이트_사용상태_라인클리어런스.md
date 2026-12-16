@@ -24,7 +24,7 @@
 - **경쟁 조건 주의**: 게이트 조회(EQ)와 착수(BT)가 다른 트랜잭션이면 두 배치가 같은 설비를 동시에 잡을 수 있다. 해결안(ADR 또는 D03 결정):
   - A. EQ에 `ReserveForStep(equipmentID, batchID, stepID)` 명령 — BT 착수 tx 안에서 같은 DB tx로 호출(모듈형 모놀리스라 가능, 단 경계 위반 소지) 
   - B. `equipment.equipment`에 `in_use_by_step uuid` + 조건부 UPDATE를 EQ 포트가 **호출자 tx를 받아** 수행(포트 시그니처에 tx 전달 — AU·SG와 같은 패턴)
-  - 권장: **B** (같은 tx, 포트 경유, 경계 유지). → **D03 확정: B** (`docs/design/04-context-map.md` §6 결정 2, `05-domain-model.md` §5). ADR로 남김(D06).
+  - 권장: **B** (같은 tx, 포트 경유, 경계 유지). → **D03 확정: B** (`docs/design/04-context-map.md` §6 결정 2, `05-domain-model.md` §5). ADR-008로 기록.
 - `EquipmentReadinessGate`(BT 착수 게이트) 교체 + `LineClearanceGate`(포장 단계만)
 - 감사 action: `equipment.reserved|released|status.dirty`, `equipment.line_clearance.recorded`
 

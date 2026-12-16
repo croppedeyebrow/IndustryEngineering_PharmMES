@@ -15,7 +15,7 @@
 ## 2. 해야 할 일
 1. `scripts/traceability.go`: `go test -json` 결과에서 `Test<CTX>_REQ<NNN>_...` 이름을 파싱 → `docs/traceability.md` 자동 생성 (REQ ID | 요구사항 | 시험 | 결과 | 마지막 실행)
 2. 요구사항 중 시험이 없는 것 = 0 이 되도록 보완(시험 불가 항목은 "검사" 또는 "시연"으로 검증 방법 명시)
-3. `make e2e`: 깨끗한 DB → 시드 → 시나리오 ①~⑦ → 보조 검증(동시성 1,000, 복구, 추적, 검토 지표) 순서 실행, 결과 JSON
+3. `pwsh scripts/task.ps1 e2e`: 깨끗한 DB → 시드 → 시나리오 ①~⑦ → 보조 검증(동시성 1,000, 복구, 추적, 검토 지표) 순서 실행, 결과 JSON
 4. `docs/test-report/v0.1.0.md` 작성:
    - 범위·환경(OS, Docker, Go/Node 버전, CPU/메모리)
    - 시나리오별 결과 표(C05 통과 기준 대비)
