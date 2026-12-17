@@ -15,7 +15,7 @@
 ## 2. 도메인 규칙
 - INV-RV-1: 예외 유형(설정 가능): `DEVIATION`, `BLOCKED_ATTEMPT`, `MANUAL_ENTRY`(수기 칭량 등), `CORRECTION`(IPC 정정 등), `PARAM_OUT_OF_RANGE`, `HOLD_TIME_WARNING`, `HOLD_TIME_EXCEPTION`, `DIRTY_HOLD_EXCEEDED`, `SIGNATURE_INVALID`, `LINESIM_REJECTED`.
 - INV-RV-2: 읽기 모델은 이벤트 구독 + 감사 원장(BLOCKED 행)으로 구성. 구독은 멱등, 재구축 가능(`rebuild` 명령: 감사·이벤트로부터 처음부터 다시 생성).
-- INV-RV-3: 검토 시작 = QA + BT `StepQuery.BatchStatus = COMPLETED`(조회) → `BatchReview` 생성 + `ReviewStarted` 발행. BT가 정책으로 배치 `UNDER_REVIEW` 전이(INV-BT-19) — D03 결정 3: 이벤트 + 정책.
+- INV-RV-3: 검토 시작 = QA + BT `StepQuery.BatchState = COMPLETED`(조회) → `BatchReview` 생성 + `ReviewStarted` 발행. BT가 정책으로 배치 `UNDER_REVIEW` 전이(INV-BT-19) — D03 결정 3: 이벤트 + 정책.
 - INV-RV-4: 각 예외 항목은 QA가 "확인함"(acknowledge, 코멘트) 처리. 미확인 항목이 있으면 출하 결정 불가(T-RV02).
 - INV-RV-5: 검토 지표: `total_record_count`(배치의 전체 기록 항목 수: 단계·칭량·IPC·서명·파라미터) vs `exception_count` → 검토 대상 감소율.
 - INV-RV-6: 검토 시작 시 서명 일괄 검증(SG `VerifyAll`) 실행 → 실패는 `SIGNATURE_INVALID` 예외로 추가.
@@ -23,7 +23,7 @@
 ## 3. 시스템 설계
 - 구독: `BatchCreated/Completed/Held/HoldReleased`, `StepStarted/Completed`, `DispenseCompleted`, `IpcResultRecorded`, `DeviationRaised/Closed`, `HoldTimeWarning/Exceeded/ExceptionApproved`, `ProcessParameterExcursion`, …
 - BLOCKED 수집: 감사 원장 조회 포트 `AuditQuery.ByBatch(batchID, actions LIKE '%.BLOCKED')` — T-AU01에서 넣은 `audit_entry.batch_id` 컬럼 사용 — 2~8주차 작업이 배치 관련 행동에 batch_id를 빠짐없이 채웠는지 이 작업 시작 시 점검
-- 사용 포트: BT `StepQuery.BatchStatus`, SG `VerifyAll`, DV `OpenByBatch` / 발행: `ReviewStarted`
+- 사용 포트: BT `StepQuery.BatchState`, SG `VerifyAll`, DV `OpenByBatch` / 발행: `ReviewStarted`
 - 감사 action: `review.started`, `review.item.acknowledged`
 
 ## 4. DB — `0023_rv_review.up.sql`

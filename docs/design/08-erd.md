@@ -6,7 +6,7 @@
 | 작업 | D05 · 브랜치 `docs/D05-erd` |
 | 근거 | D05 초안, C03 §4 DB 규칙, `05-domain-model.md`(애그리거트·불변식), `06-state-machines.md`(상태값), `07-error-codes.md`, 작업 문서 T-* §DB |
 | 연관 | `db/migrations/NNNN_<ctx>_*.up.sql`(각 작업), D06 ADR(마이그레이션 도구·UUID), T-AU02(권한) |
-| 상태 | v1 — D08 설계 검토 후 동결. 이후 변경은 마이그레이션 + 이 문서 갱신 |
+| 상태 | v1 동결(D08, 2026-12-17). 이후 변경은 마이그레이션 + 이 문서 갱신 |
 
 ---
 

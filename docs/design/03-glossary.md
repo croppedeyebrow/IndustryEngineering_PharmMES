@@ -6,11 +6,12 @@
 | 작업 | D01 · 브랜치 `docs/D01-domain-research` |
 | 근거 | C02 §6(출발점 21개), `01-process-flow.md`, `02-regulations.md`(R-xx) |
 | 연관 | C02 §6(요약본 — **이 문서가 기준**), D03 도메인 모델, D04 상태 기계 |
-| 상태 | 초안 + D03·D04 갱신(#2·3·9·10·14·66 수정, #69·70 추가) — **코드 이름은 D08에서 동결, 이후 변경은 ADR 필요** |
+| 상태 | **v1 동결(D08)** — D03·D04 갱신(#2·3·9·10·14·66 수정, #69·70 추가), D08 이름 통일(#9·10·19·35·44). 이후 코드 이름 변경은 ADR 필요 |
 
 > **표기** — `코드 이름`은 Go 타입/TS 타입에 그대로 쓴다. 열거값은 `UPPER_SNAKE`.
 > `🆕` = C02 §6에 없던 새 용어(코드 이름 확인 필요). `✎` = C02와 달라진 것(이유는 비고).
 > 상태 열거값 중 `(D04)` 표시는 D04 상태 기계에서 최종 확정.
+> **이름 대응(D08)** — 상태 타입은 `<대상>State`(Go/TS), DB 컬럼은 `state`(축이 둘 이상이면 `<축>_state`, 예 `hold_state`·`cleaning_state`), 화면은 "상태". `Status`는 쓰지 않는다. 시험 항목은 코드 `IpcTestCode` ↔ DB `test_code`.
 
 ---
 
@@ -26,8 +27,8 @@
 | 6 | 단계 | Step | `Step` | 작업자가 착수·완료하는 최소 실행 단위(Operation/Phase 간소화) | "건조", "최종 혼합" | BT | |
 | 7 | 착수 | Start | `StartStep` (명령) | 단계를 `IN_PROGRESS`로 바꾸는 명령. 선행조건 게이트 통과 필요 | | BT | 명령은 명령형(C02 §4-5) |
 | 8 | 완료 | Complete | `CompleteStep` (명령) | 단계를 `COMPLETED`로 바꾸는 명령. 완료 데이터(공정 조건·수율) 포함 | | BT | |
-| 9 | 배치 상태 | Batch Status | `BatchStatus` | `CREATED`, `ISSUED`, `IN_PROGRESS`, `COMPLETED`, `UNDER_REVIEW`, `RELEASED`, `REJECTED`, `CANCELLED` (D04). 보류는 상태가 아니라 별도 축 `HoldState`(#69) | | BT | 🆕 ✎ D03: `ON_HOLD` 분리 |
-| 10 | 단계 상태 | Step Status | `StepStatus` | `PENDING`, `READY`, `IN_PROGRESS`, `COMPLETED` (D04) | | BT | 🆕 ✎ D03: `READY` 추가 |
+| 9 | 배치 상태 | Batch Status | `BatchState` | `CREATED`, `ISSUED`, `IN_PROGRESS`, `COMPLETED`, `UNDER_REVIEW`, `RELEASED`, `REJECTED`, `CANCELLED` (D04). 보류는 상태가 아니라 별도 축 `HoldState`(#69) | | BT | 🆕 ✎ D03: `ON_HOLD` 분리 |
+| 10 | 단계 상태 | Step Status | `StepState` | `PENDING`, `READY`, `IN_PROGRESS`, `COMPLETED` (D04) | | BT | 🆕 ✎ D03: `READY` 추가 |
 | 11 | 보류 | Hold | `Hold` / `BatchHeld`(이벤트) | 배치 진행을 막는 상태. 일탈·QA 판단으로 걸고 해제. 보류 중 착수 불가 | | BT | 걸고 푸는 건 BT만(C02 §4-4) |
 | 12 | 공정 조건 | Process Parameter | `ProcessParameter` | 단계 수행 시 지켜야 할 조건 값과 범위(시간·온도·속도) | 급기 온도 60±5℃ | RC(정의), BT(기록) | 🆕 소유는 D03 G1 |
 | 13 | 수율 | Yield | `Yield` | 단계 산출량 ÷ 이론량 ×100 | 98.2% | BT | 🆕 R-15 4.20(g) |
@@ -41,7 +42,7 @@
 |---|---|---|---|---|---|---|---|
 | 17 | 원료 | Material | `Material` | 원료 품목(마스터). 주성분·부형제·결합제·활택제·포장재 유형 | 유당수화물 | MT | 🆕 |
 | 18 | 원료 LOT | Material Lot | `MaterialLot` | 입고 단위. 시험 상태·재시험일·사용기한·수량을 가짐 | `ML-2612-0042` | MT | |
-| 19 | LOT 상태 | Lot Status | `LotStatus` | `QUARANTINE`(격리), `RELEASED`(적합), `REJECTED`(부적합), `CONSUMED`(소진). 기한 경과(`EXPIRED`)는 상태가 아니라 조회 시 계산(D04) | | MT | 🆕 R-09 |
+| 19 | LOT 상태 | Lot Status | `LotState` | `QUARANTINE`(격리), `RELEASED`(적합), `REJECTED`(부적합), `CONSUMED`(소진). 기한 경과(`EXPIRED`)는 상태가 아니라 조회 시 계산(D04) | | MT | 🆕 R-09 |
 | 20 | 재시험일 | Retest Date | `RetestDate` | 이 날 이후에는 재시험 없이 사용 불가 | 2027-01-31 | MT | R-10 |
 | 21 | 사용기한 | Expiry Date | `ExpiryDate` | 이 날 이후 어떤 경우에도 사용 불가 | | MT | 🆕 |
 | 22 | LOT 적합성 | Lot Eligibility | `LotEligibility` | "지금 이 LOT을 이 배치에 써도 되나"를 답하는 조회 포트. 부적합 시 사유 코드(`RETEST_DATE_PASSED` 등) | | MT(contract) | C02 §3 |
@@ -62,7 +63,7 @@
 | 32 | 사용 후 미청소 허용 시간 | Dirty Equipment Hold Time (DEHT) | `DirtyHoldTime` | **사용 종료 → 청소 시작**까지 허용 시간. 넘으면 강화 청소/재평가 | 24h | EQ | ✎ C02는 약어를 CHT로 잘못 적음 → DEHT로 정정. R-26(미확인) |
 | 33 | 설비 | Equipment | `Equipment` | 혼합기·과립기·건조기·타정기·코터·포장기·저울 | `EQ-BL-01` | EQ | |
 | 34 | 작업실 | Room | `Room` | 공정이 이루어지는 방. 청소 상태를 가짐 | 칭량실 1 | EQ | |
-| 35 | 청소 상태 | Cleaning Status | `CleaningStatus` | `DIRTY`, `CLEAN`, `IN_USE` (D04 확정). 유효기간 경과는 시간으로 판정(`CLEAN`이어도 만료면 사용 불가). 정비 상태(`ACTIVE`/`OUT_OF_SERVICE`)는 별도 축, 실의 `IN_USE`는 계산 표시 | | EQ | 🆕 |
+| 35 | 청소 상태 | Cleaning Status | `CleaningState` | `DIRTY`, `CLEAN`, `IN_USE` (D04 확정). 유효기간 경과는 시간으로 판정(`CLEAN`이어도 만료면 사용 불가). 정비 상태(`ACTIVE`/`OUT_OF_SERVICE`)는 별도 축, 실의 `IN_USE`는 계산 표시 | | EQ | 🆕 |
 | 36 | 설비 준비 상태 | Equipment Readiness | `EquipmentReadiness` | "이 설비로 지금 착수해도 되나"를 답하는 조회 포트(청소·점검·사용 중 여부) | | EQ(contract) | C02 §3 |
 | 37 | 라인 클리어런스 | Line Clearance | `LineClearance` | 포장 착수 전 이전 제품·자재·문서가 남지 않았음을 2인이 확인하는 절차·기록 | | EQ | 🆕 R-15, R-17 |
 | 38 | 설비 로그북 | Equipment Logbook | `EquipmentLog` | 설비·작업실별 사용·청소·점검 이력의 시간순 조회 | | EQ | 🆕 R-15 4.31 |
@@ -76,8 +77,8 @@
 | 41 | 보관 시간 게이트 | Hold Gate | `HoldGate` | "다음 단계 착수 시 보관 시간 조건이 충족되나"를 답하는 조회 포트 | | HT(contract) | C02 §3 |
 | 42 | 보관 시간 예외 승인 | Hold Time Exception | `HoldTimeException` | 초과된 구간에 대해 QA가 서명으로 착수를 허용한 기록(사유 필수) | | HT | 🆕 |
 | 43 | 공정 중 시험 | In-Process Control (IPC) | `IpcSeries`, `IpcResult` | 공정 중 시료 측정과 규격 판정. 시리즈 = (배치, 단계, 시험 항목)의 연속 판정 단위(D03) | 타정 30분마다 10정 | QC | R-13 |
-| 44 | IPC 시험 항목 | IPC Test Type | `IpcTestType` | `TABLET_WEIGHT`, `HARDNESS`, `THICKNESS`, `FRIABILITY`, `DISINTEGRATION`, `LOD`, `COATING_WEIGHT_GAIN` | | QC | 🆕 |
-| 45 | 건조 감량 | Loss on Drying (LOD) | `IpcTestType.LOD` | 건조 후 과립의 수분 지표(%). 건조 종료 판정에 사용 | ≤ 2.0% | QC | 🆕 |
+| 44 | IPC 시험 항목 | IPC Test Type | `IpcTestCode` (DB `test_code`) | `TABLET_WEIGHT`, `HARDNESS`, `THICKNESS`, `FRIABILITY`, `DISINTEGRATION`, `LOD`, `COATING_WEIGHT_GAIN` | | QC | 🆕 |
+| 45 | 건조 감량 | Loss on Drying (LOD) | `IpcTestCode.LOD` | 건조 후 과립의 수분 지표(%). 건조 종료 판정에 사용 | ≤ 2.0% | QC | 🆕 |
 | 46 | 규격 | Specification | `Specification` | 측정값의 판정 기준(하한·상한·목표) | 경도 8~12 kp | RC(정의), QC(판정) | 🆕 |
 | 47 | 판정 | Verdict | `Verdict` | `PASS`, `FAIL` | | QC | 🆕 |
 | 48 | 규격 이탈 | Excursion | `IpcExcursionDetected`(이벤트) | 연속 N회(기본 3) 규격 밖 결과가 감지된 사실 | | QC→DV | C02 §5 |

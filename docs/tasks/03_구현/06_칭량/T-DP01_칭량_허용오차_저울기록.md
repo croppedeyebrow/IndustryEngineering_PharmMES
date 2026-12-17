@@ -25,7 +25,7 @@
 ## 3. 시스템 설계
 - 애그리거트: `DispenseOrder` ⊃ `DispenseRecord`
 - 사용 포트: `material.LotEligibility`, `equipment.EquipmentReadiness.CheckScale`, `signature.SignatureService`
-- BT에 제공: `DispenseStatus.IsComplete(batchID, stepID)` → T-BT02의 `NoopGate`를 **완료 게이트**로 교체 (칭량 단위 공정 단계의 Complete에 적용 — 착수 게이트 아님에 유의, BT에 `CompleteGate` 개념 추가)
+- BT에 제공: `DispenseQuery.IsComplete(batchID, stepID)` → T-BT02의 `NoopGate`를 **완료 게이트**로 교체 (칭량 단위 공정 단계의 Complete에 적용 — 착수 게이트 아님에 유의, BT에 `CompleteGate` 개념 추가)
 - 저울 모의: `internal/dispensing/adapter/scale/sim.go` — `GET /api/v1/dispensing/scales/{id}/reading` 이 현재 무게(시뮬레이션: 목표값 근처 노이즈, 데모용 조작 API 포함). 실제 저울 드라이버 인터페이스 `ScaleReader`로 추상화
 - 감사 action: `dispensing.order.created`, `dispensing.scan.accepted|BLOCKED`, `dispensing.record.confirmed|BLOCKED`, `dispensing.order.completed`
 

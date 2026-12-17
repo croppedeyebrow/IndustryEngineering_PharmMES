@@ -37,10 +37,10 @@ flowchart LR
     RC["RC 레시피"] -- "RecipeCatalog(공개 언어)" --> BT["BT 배치실행"]
     EQ["EQ 설비청소"] -- "EquipmentReadiness · EquipmentReservation(호출자 tx)" --> BT
     HT["HT 보관시간"] -- "HoldTimeGate" --> BT
-    DP["DP 칭량"] -- "DispenseStatus(완료 게이트)" --> BT
+    DP["DP 칭량"] -- "DispenseQuery(완료 게이트)" --> BT
     MT["MT 원료"] -- "LotEligibility" --> DP
     BT -- "StepState · IpcSpecs" --> QC["QC 품질IPC"]
-    BT -- "BatchStatus · HoldState" --> RV["RV 검토출하"]
+    BT -- "BatchState · HoldState" --> RV["RV 검토출하"]
     DV["DV 일탈"] -- "OpenByBatch" --> RV
     BT -. "StepStarted/Completed" .-> HT & EQ
     DP -. "MaterialConsumed" .-> MT

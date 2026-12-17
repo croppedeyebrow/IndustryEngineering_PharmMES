@@ -6,7 +6,7 @@
 | 작업 | D04 · 브랜치 `docs/D04-state-machines` |
 | 근거 | D04 초안, `05-domain-model.md`(불변식·정책), `04-context-map.md`(이벤트), 작업 문서 T-* §상태·API |
 | 연관 | `07-error-codes.md`(코드·HTTP), D05 ERD(상태 컬럼·check 제약), D07 시험 계획 |
-| 상태 | v1 — D08 설계 검토 후 동결 |
+| 상태 | v1 동결(D08, 2026-12-17) — 이후 변경 규칙은 `10-design-review.md` §4 |
 
 ---
 
@@ -337,7 +337,7 @@ stateDiagram-v2
 
 | 현재 | 명령 / 이벤트 | 다음 | 가드 | 발행 이벤트 | 감사 action | 에러 코드 |
 |---|---|---|---|---|---|---|
-| — | 🟦 StartReview (QA) | IN_REVIEW (예외 목록 스냅샷 + `VerifyAll` 결과 반영) | BT `BatchStatus = COMPLETED`, 같은 배치 검토 없음 | `ReviewStarted` | `review.started` | `RV_BATCH_NOT_COMPLETED`, `RV_INVALID_STATE` |
+| — | 🟦 StartReview (QA) | IN_REVIEW (예외 목록 스냅샷 + `VerifyAll` 결과 반영) | BT `BatchState = COMPLETED`, 같은 배치 검토 없음 | `ReviewStarted` | `review.started` | `RV_BATCH_NOT_COMPLETED`, `RV_INVALID_STATE` |
 | IN_REVIEW | 🟦 AcknowledgeItem (QA, 코멘트) | IN_REVIEW | 항목 미확인 | — | `review.item.acknowledged` | `RV_INVALID_STATE` |
 | IN_REVIEW | 🟧 새 예외(읽기 모델 갱신) | IN_REVIEW (미확인 항목 추가) | — | — | 없음 — 프로젝션 갱신이라 감사 대상 아님(원 사건은 발생 컨텍스트가 이미 감사) | — |
 | IN_REVIEW | 🟦 ApproveRelease (QA, APPROVED 서명 "출하 승인") | RELEASED | 미종결 일탈 0(DV 직접 조회), 미확인 예외 0, 보류 아님, 서명 검증 실패 0, 결정자 독립 — 모두 평가 | `BatchReleased` | `review.decided` | `RV_OPEN_DEVIATION_EXISTS`, `RV_UNACKNOWLEDGED_EXCEPTIONS`, `RV_BATCH_ON_HOLD`, `RV_SIGNATURE_INVALID`, `RV_NOT_INDEPENDENT`, `SG_REAUTH_FAILED` (차단 감사 `review.decision.BLOCKED`) |

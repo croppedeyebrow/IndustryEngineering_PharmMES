@@ -6,7 +6,7 @@
 | 작업 | D03 · 브랜치 `docs/D03-domain-model` |
 | 근거 | C02 초안, C05 시나리오 ①~⑦, `docs/design/01~03`, `docs/srs/SRS.md`, 작업 문서 T-* §불변식 |
 | 연관 | `04-context-map.md`(경계·이벤트 카탈로그·포트·결정 기록), D04 상태 기계, D05 ERD |
-| 상태 | v1 — D08 설계 검토 후 동결 |
+| 상태 | v1 동결(D08, 2026-12-17) — 이후 변경 규칙은 `10-design-review.md` §4 |
 
 > 불변식 번호는 작업 문서의 번호를 그대로 쓴다(시험 이름·추적표와 연결). 이 문서에서 새로 만든 불변식은 🆕, 문구를 바꾼 것은 ✎. 작업 문서가 이 문서와 다르면 이 문서가 기준이고, 작업 문서는 D03에서 함께 고쳤다(§8).
 
@@ -65,7 +65,7 @@
 
 | # | 🟦 명령 | 🟨 애그리거트 | 🟧 이벤트 / ⛔ | 🟪 정책 |
 |---|---|---|---|---|
-| 1 | StartReview (QA) — BT `BatchStatus=COMPLETED` 조회 | RV `BatchReview` | 🟧 `ReviewStarted` | 🟪 검토가 시작되면 → BT 배치 `UNDER_REVIEW` (P-14) |
+| 1 | StartReview (QA) — BT `BatchState=COMPLETED` 조회 | RV `BatchReview` | 🟧 `ReviewStarted` | 🟪 검토가 시작되면 → BT 배치 `UNDER_REVIEW` (P-14) |
 | 2 | AcknowledgeException ×n (QA) | RV `BatchReview` | 감사 `review.exception.acknowledged` | — |
 | 3 | ApproveRelease (QA) | RV `BatchReview` → DV `OpenByBatch`(FOR SHARE), BT `HoldState` | ⛔ `RV_OPEN_DEVIATION_EXISTS` | — |
 | 4 | CloseDeviation (QA ≠ 조사 담당) | DV `Deviation` | 🟧 `DeviationClosed` (+보류 남아 있으면 `BatchHoldReleaseRequested`) | P-13 |
@@ -292,7 +292,7 @@ classDiagram
 
 발행: `BatchCreated`, `BatchIssued`, `StepStarted`, `StepCompleted`, `ProcessParameterExcursion`, `BatchCompleted`, `BatchHeld`, `BatchHoldReleased`, `PackagingLotProduced`, `PackagingMaterialConsumed`.
 구독: `BatchHoldRequested`, `BatchHoldReleaseRequested`(DV), `ReviewStarted`, `BatchReleased`, `BatchRejected`(RV).
-제공: `StepQuery{StepState, IpcSpecs, HoldState, BatchStatus}`, `StepCommands`(LS용). 사용: `RecipeCatalog`, `EquipmentReadiness`, `EquipmentReservation`, `HoldTimeGate`, `DispenseStatus`, `LotEligibility`(포장재), `SignatureService`, `AuditWriter`.
+제공: `StepQuery{StepState, IpcSpecs, HoldState, BatchState}`, `StepCommands`(LS용). 사용: `RecipeCatalog`, `EquipmentReadiness`, `EquipmentReservation`, `HoldTimeGate`, `DispenseQuery`, `LotEligibility`(포장재), `SignatureService`, `AuditWriter`.
 
 ### 2.7 MT 원료
 
@@ -349,7 +349,7 @@ classDiagram
 | INV-DP-8 | 칭량 단계 완료 게이트: 모든 지시 COMPLETED, 아니면 `DP_DISPENSE_INCOMPLETE` | REQ-BT-004 |
 | INV-DP-9 🆕 | 확정된 칭량 기록마다 라벨 데이터(원료명·LOT·실측량·배치 번호) 생성, 기록과 같은 tx | REQ-DP-005 |
 
-발행: `MaterialConsumed`, `DispenseCompleted`. 구독: `BatchCreated`. 제공: `DispenseStatus`. 사용: `LotEligibility`, `EquipmentReadiness.CheckScale`.
+발행: `MaterialConsumed`, `DispenseCompleted`. 구독: `BatchCreated`. 제공: `DispenseQuery`. 사용: `LotEligibility`, `EquipmentReadiness.CheckScale`.
 
 ### 2.9 EQ 설비청소
 
@@ -536,7 +536,7 @@ classDiagram
 |---|---|---|
 | INV-RV-1 | 예외 유형 10종(설정 가능) | REQ-RV-001, REQ-RV-004 |
 | INV-RV-2 | 읽기 모델 = 이벤트 + 감사 BLOCKED, 멱등·재구축 가능 | REQ-RV-001 |
-| INV-RV-3 ✎ | 검토 시작 = QA + BT `BatchStatus = COMPLETED`(조회) → `BatchReview` 생성 + `ReviewStarted` 발행. BT가 정책으로 `UNDER_REVIEW` 전이(INV-BT-19) | REQ-RV-001 |
+| INV-RV-3 ✎ | 검토 시작 = QA + BT `BatchState = COMPLETED`(조회) → `BatchReview` 생성 + `ReviewStarted` 발행. BT가 정책으로 `UNDER_REVIEW` 전이(INV-BT-19) | REQ-RV-001 |
 | INV-RV-4 | 예외 항목마다 QA "확인함"(감사 기록, 서명 아님), 미확인 있으면 결정 불가 | REQ-RV-001 |
 | INV-RV-5 | 지표: 전체 기록 수 vs 예외 수 → 감소율 | REQ-RV-006 |
 | INV-RV-6 | 검토 시작 시 SG `VerifyAll`, 실패는 `SIGNATURE_INVALID` 예외 | REQ-SG-004 |
@@ -624,7 +624,7 @@ BT 앱 서비스 `StartStep`은 한 tx 안에서 아래를 **모두 평가**하�
 |---|---|---|---|
 | 상태 IN_PROGRESS, 보류 아님 | BT | `BT_INVALID_STEP_STATE`, `BT_BATCH_ON_HOLD` | 전체 |
 | 필수 기록(params·수율) 입력 | BT | `BT_RECORDS_INCOMPLETE` | 전체 |
-| 칭량 완료 | DP `DispenseStatus.IsComplete` | `DP_DISPENSE_INCOMPLETE` | 칭량 단계 |
+| 칭량 완료 | DP `DispenseQuery.IsComplete` | `DP_DISPENSE_INCOMPLETE` | 칭량 단계 |
 | 포장재 LOT 적합 | MT `LotEligibility.Check` | `MT_LOT_NOT_ELIGIBLE` | 포장 |
 | PERFORMED(+VERIFIED) 서명 | SG `Sign` | `SG_*` | 전체(확인 필요 단계는 2인) |
 
@@ -678,7 +678,7 @@ type StartGate interface {
 | 2 | EQ 애그리거트 | Equipment, Room | + `LineClearance` | C02 §2 |
 | 3 | BT 책임 | 생성·착수·완료·순서·보류 | + 작업지시 발행, 포장 LOT·포장재 기록 | C02 §2 |
 | 4 | 작업지시 발행 이름 | (T-BT01) `RELEASED_TO_FLOOR`, `BatchReleasedToFloor` | `ISSUED`, `BatchIssued`, 컬럼 `issued_at/by` | C02 §5·§6, T-BT01, D04, 용어집 |
-| 5 | `DispenseCompleted` → BT | 이벤트로 BT에 전달 | BT는 `DispenseStatus` 조회(완료 게이트), 이벤트는 RV만 구독 | C02 §3·§5 |
+| 5 | `DispenseCompleted` → BT | 이벤트로 BT에 전달 | BT는 `DispenseQuery` 조회(완료 게이트), 이벤트는 RV만 구독 | C02 §3·§5 |
 | 6 | HT 게이트 이름 | `HoldGate` | `HoldTimeGate` (작업 문서 T-HT01과 통일) | C02 §3 |
 | 7 | 설비 동시 사용 | 언급 없음 | `EquipmentReservation.Reserve`(호출자 tx) | C02 §3, T-EQ02 |
 | 8 | RV → BT | RV는 읽기 모델만 | RV가 `ReviewStarted`·`BatchReleased/Rejected` 발행 → BT 정책 | C02 §3·§5, T-RV01, T-RV02 |

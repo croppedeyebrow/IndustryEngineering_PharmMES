@@ -6,7 +6,7 @@
 | 작업 | D07 · 브랜치 `docs/D07-test-plan` |
 | 근거 | C05 시나리오, `docs/srs/SRS.md`, `06-state-machines.md`, `07-error-codes.md`, `08-erd.md`, ADR-002·003·004·006·007, 작업 문서 §시험 |
 | 연관 | `docs/traceability.md`(T-OP02 자동 생성), `docs/test-report/`, `tests/scenarios`·`tests/load`·`tests/recovery` |
-| 상태 | v1 — D08 설계 검토 후 동결 |
+| 상태 | v1 동결(D08, 2026-12-17) — 이후 변경 규칙은 `10-design-review.md` §4 |
 
 ---
 

@@ -6,7 +6,7 @@
 | 작업 | D03 · 브랜치 `docs/D03-domain-model` |
 | 근거 | C02 초안, `docs/design/01~03`, `docs/srs/SRS.md`, `docs/tasks/03_구현/**`(작업 문서의 포트·이벤트), C05 |
 | 연관 | `05-domain-model.md`(애그리거트·불변식·정책), C02(요약본 — 이 문서가 기준), S01 `scaffold.ps1` 컨텍스트 표 |
-| 상태 | v1 — D08 설계 검토 후 동결 |
+| 상태 | v1 동결(D08, 2026-12-17) — 이후 변경 규칙은 `10-design-review.md` §4 |
 
 ---
 
@@ -42,7 +42,7 @@ flowchart LR
     EQ["EQ 설비청소"] -- "EquipmentReadiness · EquipmentReservation(호출자 tx)" --> BT
     EQ -- "CheckScale" --> DP
     HT["HT 보관시간"] -- "HoldTimeGate" --> BT
-    DP["DP 칭량"] -- "DispenseStatus(완료 게이트)" --> BT
+    DP["DP 칭량"] -- "DispenseQuery(완료 게이트)" --> BT
     MT["MT 원료"] -- "LotEligibility" --> DP
     BT -- "StepState · IpcSpecs" --> QC["QC 품질IPC"]
     BT -- "HoldState" --> RV["RV 검토출하"]
@@ -88,10 +88,10 @@ flowchart LR
 | 단어 | 컨텍스트별 뜻 | 처리 |
 |---|---|---|
 | **LOT** | MT: 입고 원료·포장재 단위 / BT·GN: 포장 공정 산출 완제품 단위 | 이름 분리 `MaterialLot` / `PackagingLot`. 포장재는 `MaterialLot`(유형 `PACKAGING`) |
-| **Release / 발행·출하** | BT: 작업지시를 현장에 내림 / RV: QA 출하 승인 / MT: 원료 시험 적합 판정 | BT 쪽을 **`Issue`로 개명**: 상태 `RELEASED_TO_FLOOR` → `ISSUED`, 이벤트 `BatchReleasedToFloor` → `BatchIssued`. MT `LotStatus.RELEASED`는 "품질 적합"이라 RV 출하와 의미가 같은 계열이고 컨텍스트가 달라 유지 |
+| **Release / 발행·출하** | BT: 작업지시를 현장에 내림 / RV: QA 출하 승인 / MT: 원료 시험 적합 판정 | BT 쪽을 **`Issue`로 개명**: 상태 `RELEASED_TO_FLOOR` → `ISSUED`, 이벤트 `BatchReleasedToFloor` → `BatchIssued`. MT `LotState.RELEASED`는 "품질 적합"이라 RV 출하와 의미가 같은 계열이고 컨텍스트가 달라 유지 |
 | **Hold** | BT: 배치 보류(진행 금지) / HT: 보관 시간(Hold Time) / EQ: 설비 보관 시간(CEHT/DEHT) | 코드 이름으로 구분 `BatchHold`·`HoldState` / `HoldClock`·`HoldTime` / `CleanHoldTime`·`DirtyHoldTime`. 화면 문구는 "보류" / "보관 시간" / "청소 유효기간" |
 | **Gate** | BT: 착수·완료 선행조건 인터페이스 / HT: 보관 시간 게이트 구현 | `StartGate`·`CompleteGate`는 BT 소유 인터페이스, HT·EQ·DP는 구현만 제공 |
-| **상태(State)** | Batch 진행 상태 / 배치 보류 축 / 설비 청소 상태 / LOT 시험 상태 | 타입 분리: `BatchStatus`, `HoldState`, `CleaningStatus`, `LotStatus` |
+| **상태(State)** | Batch 진행 상태 / 배치 보류 축 / 설비 청소 상태 / LOT 시험 상태 | 타입 분리: `BatchState`, `HoldState`, `CleaningState`, `LotState` |
 | **확인(Verify)** | SG: 2인 확인 서명 `VERIFIED` / RV: 예외 항목 "확인함"(acknowledge) / AU: 해시 체인 검증 | RV 쪽은 **서명이 아님** — `Acknowledge`(감사 기록). AU는 `VerifyChain`. SG만 `VERIFIED` (결정 4) |
 | **수량(Qty)** | MT: 재고 잔량 / DP: 칭량 실측(무게) / BT: 포장재 사용 개수 | 단위(uom) 필수, 무게와 개수 혼용 금지 — 포장재는 개수(결정 1) |
 
@@ -147,12 +147,12 @@ flowchart LR
 | SG | `SignatureService.Sign(ctx, tx, SignRequest)` | 자기 테이블, **호출자 tx** | RC, BT, DP, EQ, HT, DV, RV | T-SG01 |
 | SG | `SignatureService.VerifyAll(targets)` | 조회 | RV, OP | T-SG02 |
 | RC | `RecipeCatalog.GetEffectiveVersion(productCode)`, `GetVersion(id) → RecipeSnapshot` | 조회 | BT | T-RC01 |
-| BT | `StepQuery.StepState(batchID, stepID)`, `IpcSpecs(batchID, stepCode)`, `HoldState(batchID)`, `BatchStatus(batchID)` | 조회 | QC, RV | T-QC01, T-RV01, T-RV02 |
+| BT | `StepQuery.StepState(batchID, stepID)`, `IpcSpecs(batchID, stepCode)`, `HoldState(batchID)`, `BatchState(batchID)` | 조회 | QC, RV | T-QC01, T-RV01, T-RV02 |
 | BT | `StepCommands.StartStep / CompleteStep` | BT 자기 tx | LS | T-LS01 |
 | MT | `MaterialCatalog.ListAll()` — RC 사본 재동기화 전용(관리 명령) | 조회 | RC | T-MT01 (D05) |
 | EQ | `EquipmentClassCatalog.ListAll()` — RC 사본 재동기화 전용 | 조회 | RC | T-EQ01 (D05) |
 | MT | `LotEligibility.Check(lotNo, materialCode, qty, at) → Eligibility{ok, reasons, alternatives(FEFO 3)}` | 조회 | DP, BT(포장재) | T-MT01 |
-| DP | `DispenseStatus.IsComplete(batchID, stepID)` | 조회 | BT(`CompleteGate`) | T-DP01 |
+| DP | `DispenseQuery.IsComplete(batchID, stepID)` | 조회 | BT(`CompleteGate`) | T-DP01 |
 | EQ | `EquipmentReadiness.Check(equipmentIDs, at)`, `CheckScale(scaleID, at)`, `LineClearanceValid(roomID, batchID)` | 조회 | BT, DP | T-EQ01, T-EQ02 |
 | EQ | `EquipmentReservation.Reserve(ctx, tx, equipmentID, batchID, stepID)` (해제는 `StepCompleted` 정책) | 자기 테이블, **호출자 tx** (결정 2) | BT | T-EQ02 |
 | HT | `HoldTimeGate.Check(batchID, stepCode, at)`, `ActiveClocks(filter)` | 조회 | BT, 화면 | T-HT01 |
