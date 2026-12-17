@@ -1,0 +1,24 @@
+# 목적: 로컬·CI 공용 PostgreSQL 16 (ADR-006: CI도 같은 compose를 task.ps1 up으로 띄운다).
+# 기능: 볼륨 유지, 포트 MES_DB_PORT(기본 5433 — 로컬 설치 PostgreSQL 5432와 충돌 방지), 헬스체크(pg_isready) — `docker compose up --wait`가 준비될 때까지 기다린다.
+#       관리자(superuser)는 역할 생성(db/roles.sql)에만 쓰고, 앱은 mes_app, 마이그레이션은 mes_migrator로 접속한다.
+# 도메인: PL 플랫폼  |  작업: T-PL01  |  연관: scripts/task.ps1, db/roles.sql, .env.example
+name: pharmmes
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${MES_DB_SUPERPASSWORD:-change-me-super}
+      POSTGRES_DB: pharmmes
+      TZ: UTC
+    ports:
+      - "${MES_DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pharmmes"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

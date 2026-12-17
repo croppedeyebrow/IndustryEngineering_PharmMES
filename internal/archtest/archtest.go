@@ -109,14 +109,15 @@ func Check(root string) ([]Violation, error) {
 			}
 			irel := strings.TrimPrefix(imp, in)
 			ictx, isub := split(irel)
+			ownSub := func(prefix string) bool { return ictx == ctx && strings.HasPrefix(isub, prefix) } // 자기 컨텍스트의 같은 층
 			where := rel
 			if isTest {
 				where += " (시험)"
 			}
 			switch {
-			case strings.HasPrefix(sub, "domain") && !(ictx == ctx && strings.HasPrefix(isub, "domain")):
+			case strings.HasPrefix(sub, "domain") && !ownSub("domain"):
 				add("R1", "%s → %s (domain은 모듈 내부 import 금지)", where, irel)
-			case ctx == ctxPlatform && ictx != ctxPlatform:
+			case ctx == ctxPlatform && ictx != ctxPlatform && ictx != ctxTestkit: // testkit은 업무 컨텍스트가 아님 — 운영 코드 사용은 R5가 막는다
 				add("R6", "%s → %s (platform은 업무 컨텍스트 import 금지)", where, irel)
 			case ictx == ctxTestkit && ctx != ctxTestkit && !isTest:
 				add("R5", "%s → %s (운영 코드에서 testkit 금지)", where, irel)
@@ -124,7 +125,7 @@ func Check(root string) ([]Violation, error) {
 				add("R7", "%s → %s (컨텍스트 루트는 cmd·internal/bootstrap에서만)", where, irel)
 			case ictx == ctxBootstrap && ctx != ctxTestkit && ctx != ctxBootstrap:
 				add("R7", "%s → %s (bootstrap은 cmd·testkit에서만)", where, irel)
-			case strings.HasPrefix(sub, "contract") && ictx != ctxPlatform && !(ictx == ctx && strings.HasPrefix(isub, "contract")):
+			case strings.HasPrefix(sub, "contract") && ictx != ctxPlatform && !ownSub("contract"):
 				add("R3", "%s → %s (contract는 platform만 import)", where, irel)
 			case ictx != ctx && ictx != ctxPlatform && ictx != ctxTestkit && ictx != ctxBootstrap &&
 				ctx != ctxBootstrap && !strings.HasPrefix(isub, "contract"):

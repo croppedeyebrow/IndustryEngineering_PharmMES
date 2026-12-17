@@ -1,0 +1,51 @@
+# 목적: PR·master 푸시마다 로컬과 같은 task.ps1로 DB 기동·마이그레이션·검사·전체 시험을 돌린다(ADR-006, T-PL01 결정 2).
+# 기능: ubuntu + Docker(compose) + Go(go.mod 버전) + Node 22 → up → migrate → migrate-down/migrate 왕복 → check → test.
+#       시험용 비밀번호는 CI 전용 더미 값(외부에 노출되지 않는 일회용 컨테이너).
+# 도메인: PL 플랫폼  |  작업: T-PL01  |  연관: scripts/task.ps1, docker-compose.yml, .golangci.yml
+name: ci
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MES_ENV: ci
+      MES_DB_PORT: "5433"
+      MES_DB_SUPERPASSWORD: ci-super
+      MES_DB_URL: postgres://mes_app:ci-app@127.0.0.1:5433/pharmmes?sslmode=disable
+      MES_MIGRATOR_URL: postgres://mes_migrator:ci-migrator@127.0.0.1:5433/pharmmes?sslmode=disable
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: DB 기동·역할
+        run: ./scripts/task.ps1 up
+      - name: 마이그레이션 (up → down → up 왕복)
+        run: |
+          ./scripts/task.ps1 migrate
+          ./scripts/task.ps1 migrate-down -All
+          ./scripts/task.ps1 migrate
+      - name: check (gofmt · golangci-lint · go test -short · web lint/tsc/test)
+        run: ./scripts/task.ps1 check
+      - name: test (DB 포함 전체, archtest 포함)
+        run: ./scripts/task.ps1 test
+      - name: web build
+        working-directory: web
+        run: npm run build

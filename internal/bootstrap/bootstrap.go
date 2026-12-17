@@ -5,6 +5,8 @@
 package bootstrap
 
 import (
+	"context"
+
 	"github.com/croppedeyebrow/IndustryEngineering_PharmMES/internal/audit"
 	"github.com/croppedeyebrow/IndustryEngineering_PharmMES/internal/batch"
 	"github.com/croppedeyebrow/IndustryEngineering_PharmMES/internal/deviation"
@@ -57,4 +59,11 @@ func Build() *App {
 		LineSim:    linesim.New(linesim.Deps{}),
 		Review:     review.New(review.Deps{}),
 	}
+}
+
+// Seed는 데모·시험용 합성 데이터를 각 컨텍스트의 앱 명령으로 넣는다(SQL 직접 입력 금지 — D05 결정 2).
+// 컨텍스트 작업(T-RC01·T-MT01·T-EQ01·T-ID01 …)이 여기에 자기 시드 호출을 추가한다. 지금은 비어 있다.
+func (a *App) Seed(ctx context.Context) error {
+	_ = ctx
+	return nil
 }

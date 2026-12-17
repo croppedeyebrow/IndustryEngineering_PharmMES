@@ -1,0 +1,21 @@
+# 목적: Go 정적 분석 설정 (golangci-lint v2). 경계 규칙은 archtest가 담당하므로 depguard는 쓰지 않는다.
+# 기능: errcheck · govet · staticcheck · ineffassign · unused + gofmt 형식 검사. archtest 자가 시험용 가짜 모듈은 제외.
+# 도메인: PL 플랫폼  |  작업: T-PL01  |  연관: scripts/task.ps1 check, internal/archtest
+version: "2"
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - ineffassign
+    - unused
+  exclusions:
+    paths:
+      - internal/archtest/testdata
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    paths:
+      - internal/archtest/testdata

@@ -85,7 +85,7 @@ scripts/                doctor.ps1 scaffold.ps1 new-usecase.ps1 (task.ps1은 T-P
 | R3 | `contract`는 `platform`만 import한다 | `R3 batch/contract → batch/domain (contract는 platform만 import)` |
 | R4 | `app`은 자기 `adapter`를 import하지 않는다 | `R4 batch/app → batch/adapter/pg (app은 adapter import 금지)` |
 | R5 | 운영 코드는 `testkit`을 import하지 않는다 | `R5 batch/app → testkit (운영 코드에서 testkit 금지)` |
-| R6 | `platform`은 업무 컨텍스트를 import하지 않는다 | `R6 platform/db → batch/contract (platform은 업무 컨텍스트 import 금지)` |
+| R6 | `platform`은 업무 컨텍스트를 import하지 않는다(testkit은 업무 컨텍스트가 아님 — platform 시험 코드에서 사용 가능, 운영 코드는 R5) | `R6 platform/db → batch/contract (platform은 업무 컨텍스트 import 금지)` |
 | R7 | 컨텍스트 루트(`module.go` 패키지)는 `cmd/**`·`internal/bootstrap`에서만, `bootstrap`은 `cmd/**`·`testkit/**`에서만 import한다 | `R7 recipe/adapter/http → batch (컨텍스트 루트는 cmd·internal/bootstrap에서만)` |
 | R8 | `adapter/pg`의 SQL 문자열은 자기 스키마만, `platform`의 SQL은 `platform` 스키마만 참조한다 | `R8 batch/adapter/pg/repo.go:7 → deviation.deviation (SQL은 자기 스키마 batch만)` |
 

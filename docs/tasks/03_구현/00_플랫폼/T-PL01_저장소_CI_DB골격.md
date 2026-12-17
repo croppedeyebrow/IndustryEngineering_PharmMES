@@ -21,11 +21,12 @@ S00에서 만든 빈 저장소(문서·AI 규칙 파일만 있음)에서 `pwsh s
 - 설정: 환경변수 (`MES_DB_URL`, `MES_HTTP_ADDR`, `MES_ENV`), `.env.example`
 
 ## 4. DB
-- `docker-compose.yml`: `postgres:16`, 볼륨, 포트 5432, 헬스체크
+- `docker-compose.yml`: `postgres:16`, 볼륨, 호스트 포트 **5433**(로컬 설치 PostgreSQL 5432와 충돌 — T-PL01 구현 시 확인), 헬스체크. CI도 같은 compose를 `task.ps1 up`으로 띄운다(결정 2)
 - 마이그레이션 도구 설치 (golang-migrate — ADR-002)
-- `0001_pl_init.up.sql`: 스키마 15개 생성(`platform, audit, identity, signature, recipe, batch, material, dispensing, equipment, holdtime, quality, deviation, genealogy, linesim, review`), 역할 `mes_app`·`mes_migrator` 생성과 기본 권한
+- 역할 `mes_app`·`mes_migrator`는 **`db/roles.sql`**(멱등, 관리자 계정)을 `task.ps1 up`이 실행해 만든다 — 마이그레이션은 `mes_migrator`로 돌아 역할 생성 권한이 없고 비밀번호를 저장소에 두지 않기 위해(결정 1)
+- `0001_pl_init.up.sql`: 스키마 15개 생성(`platform, audit, identity, signature, recipe, batch, material, dispensing, equipment, holdtime, quality, deviation, genealogy, linesim, review`)와 `mes_app` 기본 권한(ALTER DEFAULT PRIVILEGES)
 - `.down.sql` 대칭
-- `db/seed/` 골격: `pwsh scripts/task.ps1 seed`가 빈 시드를 실행 (실제 데이터는 각 컨텍스트 작업에서 추가)
+- `db/seed/` 골격: `pwsh scripts/task.ps1 seed` = `mes-api seed` → `bootstrap.Seed`(지금은 비어 있음, 각 컨텍스트 작업이 앱 명령으로 추가 — 결정 4)
 
 ## 5. 백엔드
 | 파일 | 역할 |

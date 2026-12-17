@@ -44,6 +44,7 @@ func TestPL_ArchSelfTest_DetectsEachRule(t *testing.T) {
 		{"r3", "R3", "batch/contract"},
 		{"r4", "R4", "batch/adapter/pg"},
 		{"r5", "R5", "testkit"},
+		{"r5platform", "R5", "platform/db"}, // platform 운영 코드의 testkit은 R6이 아니라 R5
 		{"r6", "R6", "platform/db"},
 		{"r7", "R7", "recipe/adapter/http"},
 		{"r7boot", "R7", "bootstrap"},
