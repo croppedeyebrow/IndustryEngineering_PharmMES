@@ -26,7 +26,7 @@
 | 수준 | 범위 | 도구 | 위치 | 만드는 시점 |
 |---|---|---|---|---|
 | 도메인 단위 | 상태 전이표(06), 불변식, 순수 함수(Replay·판정) | Go `testing`, 표 기반 | `internal/<ctx>/domain/*_test.go` | 각 작업 |
-| 통합 | 어댑터 SQL, 같은 tx 안 업무·감사·outbox, 제약 위반 | 실제 PostgreSQL 16(`testkit.NewDB`) | `internal/<ctx>/adapter/postgres/*_test.go`, `app/*_test.go` | T-PL01부터 |
+| 통합 | 어댑터 SQL, 같은 tx 안 업무·감사·outbox, 제약 위반 | 실제 PostgreSQL 16(`testkit.NewDB`) | `internal/<ctx>/adapter/pg/*_test.go`, `app/*_test.go` | T-PL01부터 |
 | API | HTTP 상태·problem 코드·`blockReasons`·멱등성·역할 | `httptest` + 실제 DB | `internal/<ctx>/adapter/http/*_test.go` | 각 작업 |
 | 시나리오 E2E | C05 ①~⑦ (§2) | 앱 전체를 `httptest.Server`로 + 실제 DB + FakeClock | `tests/scenarios` | 기능 작업 + T-RV02에서 전부 초록 |
 | 동시성·성능 | 동시 착수 1,000, 같은 키 1,000, 감사 동시 200, 착수 p95 | goroutine + 실제 DB + 리포터 | `tests/load` | T-AU01, T-BT03, T-DV01, T-RC02 |
@@ -207,14 +207,14 @@
 |---|---|---|
 | `testkit.NewDB(t)` | 마이그레이션 적용 템플릿 DB를 `CREATE DATABASE … TEMPLATE`로 복제, 시험 종료 시 삭제(병렬 안전) | T-PL01 |
 | `testkit.FakeClock` | `platform.Clock` 구현, `Advance(d)`·`Set(t)` | T-PL02 |
-| `testkit.NewApp(t, db, clock)` | 앱 전체를 `httptest.Server`로 조립(시나리오·API 시험), 디스패처·스케줄러 수동 `Tick()` | T-PL02 (컨텍스트 추가 시 확장) |
+| `testapp.NewApp(t, db, clock)` (`internal/testkit/testapp`) | 앱 전체를 `httptest.Server`로 조립(시나리오·API 시험), 디스패처·스케줄러 수동 `Tick()` | T-PL02 (컨텍스트 추가 시 확장) |
 | `testkit.Seed(t, …)` / `seed.Demo` | 합성 데이터 빌더(제품·원료·LOT·설비·레시피·사용자), `seed.BatchAt(step)` 등 시나리오 준비 함수 | T-PL02 골격 → T-RC01·T-MT01·T-EQ01·T-BT01이 확장 |
 | `testkit.AssertAudit(t, db, action, entityID)` | 감사 행 존재·actor·before/after·reason 확인 | T-AU01 |
 | `testkit.AssertBlocked(t, resp, code)` | HTTP 상태·problem code·blockReasons + BLOCKED 감사 1행 | T-AU01 (problem 형식은 T-PL02) |
-| `testkit.DispatchAll(t)` | outbox 미전달 이벤트를 즉시 전부 전달(중복 전달 옵션) | T-PL02 |
+| `testapp.DispatchAll(t)` | outbox 미전달 이벤트를 즉시 전부 전달(중복 전달 옵션) | T-PL02 |
 | `fault` 패키지 + 자식 프로세스 하네스 | 빌드 태그 `faultinject`, `MES_FAULT` 지점, kill·재시작 | T-PL02(F3) → T-BT04 |
 | `tests/load/report.go` | 백분위·코드 분포 → `docs/test-report/concurrency.md` | T-BT03 (T-AU01이 먼저 쓰면 그때 생성) |
-| archtest R8 스캐너 | `adapter/postgres` SQL 문자열의 스키마 참조 검사 + 자가 시험 | S01 |
+| archtest R8 스캐너 | `adapter/pg` SQL 문자열의 스키마 참조 검사 + 자가 시험 | S01 |
 | `traceability` 생성기 | `go test -json` + §7 배정표 → `docs/traceability.md`, 관문 검사 | T-OP02 |
 
 ---
@@ -332,3 +332,4 @@
 | 4 | 감사 동시 쓰기 통과 기준 ≥ 500건/초 | T-AU01, ADR-004 |
 | 5 | 실패 주입 F4(보관 시간 스케줄러) 추가 | T-HT01 |
 | 6 | 공통 도구 추가: `testkit.NewApp`, `testkit.DispatchAll` | T-PL02 |
+| 7 | (S01) `NewApp`·`DispatchAll`은 `internal/testkit/testapp`으로 분리 — `internal/bootstrap` 조립을 호출, testkit 핵심은 앱을 몰라 컨텍스트 내부 시험에서 순환 없음. archtest R8 경로는 `adapter/pg` | S01 |

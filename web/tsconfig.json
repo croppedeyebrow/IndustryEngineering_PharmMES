@@ -1,0 +1,8 @@
+// 목적: TypeScript 프로젝트 참조 루트(앱 코드·도구 설정 분리). 작업: S01
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

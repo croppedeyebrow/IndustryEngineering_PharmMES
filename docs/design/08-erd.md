@@ -25,7 +25,7 @@
 |---|---|---|---|
 | 1 | 상태 컬럼 이름 | **`state`로 통일**, 두 번째 축은 `hold_state`·`cleaning_state`·`service_state` | C03 §4 규칙, CHECK 점검 스크립트 하나로 검사 |
 | 2 | 다른 컨텍스트 기준 코드(원료 코드·설비 등급) | **사용하는 쪽에 사본 테이블 + 동기화 이벤트**: MT·EQ가 마스터 변경 시 `MaterialRegistered/Updated`, `EquipmentClassRegistered/Updated` 발행 → RC가 `recipe.material_ref`, `recipe.equipment_class_ref` 갱신. 레시피 저장·제출 시 RC는 자기 사본만 조회 | RC가 MT·EQ를 동기 호출하지 않음(사용자 결정). 제품 코드는 RC 소유, BT는 레시피 스냅샷으로 받으므로 동기화 불필요 |
-| 3 | 교차 스키마 쓰기 강제 | **DB 역할 `mes_app` 하나** + archtest **R8**: `internal/<ctx>/adapter/postgres`의 SQL은 자기 스키마만 참조 | 호출자 tx 참여 포트(감사·서명·설비 예약)와 역할 전환이 충돌하지 않음 |
+| 3 | 교차 스키마 쓰기 강제 | **DB 역할 `mes_app` 하나** + archtest **R8**: `internal/<ctx>/adapter/pg`의 SQL은 자기 스키마만 참조 | 호출자 tx 참여 포트(감사·서명·설비 예약)와 역할 전환이 충돌하지 않음 |
 | 4 | 운영 테이블 보존 | `platform.outbox`(전달 완료)·`platform.inbox_dedup` **30일 후 삭제**, `platform.idempotency_key` **24시간 후 삭제**. 감사·서명·`batch_event`·업무 기록은 **영구**(삭제 기능 없음, NFR-REL-002) | 전달용 테이블만 정리. 업무 기록과 사실의 원본은 `batch_event`·감사 |
 
 **결정 2 세부 — 사본 동기화 규칙**

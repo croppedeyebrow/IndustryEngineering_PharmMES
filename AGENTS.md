@@ -4,6 +4,7 @@
 1. docs/tasks/01_공통/C01_AI협업규칙.md   — 진행 프로토콜, 코드·Git 규칙, 완료 정의
 2. docs/tasks/01_공통/C02_도메인지도_DDD.md — 컨텍스트 경계, 통신 규칙(교차 쓰기 금지)
 3. docs/tasks/01_공통/C03_아키텍처_코드구조.md — 폴더 구조, 계층 의존 방향, DB·API·화면 규칙
+   + ARCHITECTURE.md — 한 장 지도: 새 파일 위치, 경계 규칙 R1~R8(archtest)
 4. 사용자가 지정한 작업 문서 하나 (docs/tasks/02_설계_W1/* 또는 docs/tasks/03_구현/**/T-*.md)
 
 절대 규칙 요약

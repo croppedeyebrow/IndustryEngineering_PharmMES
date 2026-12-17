@@ -666,7 +666,7 @@ type StartGate interface {
 | LS → BT·QC | contract 명령 포트, 소유 컨텍스트가 실행 | 교차 쓰기 아님 |
 | RV → DV | `OpenByBatch` 조회(`FOR SHARE`) | 읽기 |
 
-**어떤 컨텍스트도 다른 컨텍스트 스키마의 테이블에 SQL을 실행하지 않는다.** 구현 단계에서는 archtest R1~R7(import 경계)과 **R8(`adapter/postgres` SQL의 스키마 참조 검사)**로 강제한다. DB 역할은 `mes_app` 하나(D05 결정 3 — 호출자 tx 참여 포트와 역할 전환이 충돌하지 않도록).
+**어떤 컨텍스트도 다른 컨텍스트 스키마의 테이블에 SQL을 실행하지 않는다.** 구현 단계에서는 archtest R1~R7(import 경계)과 **R8(`adapter/pg` SQL의 스키마 참조 검사)**로 강제한다. DB 역할은 `mes_app` 하나(D05 결정 3 — 호출자 tx 참여 포트와 역할 전환이 충돌하지 않도록).
 
 ---
 

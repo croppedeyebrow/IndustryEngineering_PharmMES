@@ -64,7 +64,7 @@ platform.idempotency_key(key text, actor_id uuid, request_hash bytea, state text
 - `TestPL_Dispatcher_DeliversOnce_WithConcurrentDispatchers` (디스패처 2개 동시 실행해도 구독자 결과 1회)
 - `TestPL_Dispatcher_RetriesThenDeadLetters`
 - 화면: BlockedDialog 렌더, 클라이언트 재시도 시 같은 키 사용
-- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestPL_NFRDI001_TimestampsFromServerClockUTC`, `TestPL_NFRDI002_EachRequestCommittedImmediately` + 검사 기록 `docs/test-report/inspection-clock.md`·`inspection-no-draft-batching.md`. 공통 도구 `testkit.NewApp`·`testkit.DispatchAll`도 이 작업에서 만든다
+- D07 배정 추가 시험(`docs/design/09-test-plan.md` §7): `TestPL_NFRDI001_TimestampsFromServerClockUTC`, `TestPL_NFRDI002_EachRequestCommittedImmediately` + 검사 기록 `docs/test-report/inspection-clock.md`·`inspection-no-draft-batching.md`. 공통 도구 `testapp.NewApp`·`testapp.DispatchAll`(`internal/testkit/testapp`, `internal/bootstrap` 호출)도 이 작업에서 만든다
 
 ## 9. 완료 조건
 - [ ] 위 시험 통과 + C01 공통 완료 정의
